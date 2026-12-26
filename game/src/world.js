@@ -25,6 +25,7 @@ export function createWorld(seed) {
     state.fires = [];
     state.particles = [];
     state.floaters = [];
+    state.impacts = [];
     state.loot = createRng(state.seed * 7 + depth);
     state.descend = false;
     state.flowTimer = 0;

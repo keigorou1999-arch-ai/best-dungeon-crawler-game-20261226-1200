@@ -155,6 +155,12 @@ export function throwOil(state, tx, ty) {
   state.sounds.push('throw');
 }
 
+/** How many more braziers this floor wants lit before the salt over its stairs melts. */
+export function sealLeft(state) {
+  const lit = state.floor.braziers.filter((b) => b.lit && state.floor.rooms[b.room] !== state.floor.start).length;
+  return Math.max(0, state.floorDef.seal - lit);
+}
+
 /** What E would do right now, as {label, act}; null when nothing is in reach. */
 export function nearestInteraction(state) {
   const p = state.player;
@@ -179,8 +185,11 @@ export function nearestInteraction(state) {
     offer(distance(p, { x: s.x + 0.5, y: s.y + 0.5 }), salt >= 20 ? 'Offer 20 salt at the shrine (+10 most wick)' : `The shrine wants 20 salt (you have ${salt})`, () => offerSalt(state));
   }
   if (floor.stairs) {
-    offer(distance(p, { x: floor.stairs.x + 0.5, y: floor.stairs.y + 0.5 }), `Descend to floor ${state.depth + 1}`, () => {
-      state.descend = true;
+    const short = sealLeft(state);
+    const label = short > 0 ? `Salt seals the stairs: light ${short} more brazier${short > 1 ? 's' : ''}` : `Descend to floor ${state.depth + 1}`;
+    offer(distance(p, { x: floor.stairs.x + 0.5, y: floor.stairs.y + 0.5 }), label, () => {
+      if (short === 0) state.descend = true;
+      else log(state, 'The salt over the stairs will only melt in a lit well.', '#e8e2d0');
     });
   }
   if (floor.lamp && !floor.lamp.lit) {
@@ -242,6 +251,13 @@ export function lightBrazier(state, b) {
   spawnBurst(state, b.x + 0.5, b.y + 0.3, '#ffb35c', 24, 4, 0.9, 5);
   spawnFloater(state, b.x + 0.5, b.y - 0.4, `+${gift}`, '#ffd27a');
   log(state, 'The brazier catches. The room is yours.', '#ffb35c');
+  if (state.floor.stairs) {
+    const short = sealLeft(state);
+    if (short === 0 && !state.floor.unsealed) {
+      state.floor.unsealed = true;
+      log(state, 'Far off, the salt over the stairs cracks and melts.', '#ffd27a');
+    }
+  }
   state.sounds.push('brazier');
 }
 

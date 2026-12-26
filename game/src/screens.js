@@ -47,7 +47,7 @@ export function drawTitle(ctx, sprites, time, best) {
   rule(ctx, 372);
   const lines = [
     'Every blow you take shortens your wick, and your torch shrinks with it.',
-    'Light the cold brazier in each room to win the room back (+22 wick).',
+    'Light cold braziers to win rooms back (+22 wick) and melt the salt off the stairs.',
     'Moths drink your flame. The Hush walks only where it is dark.',
   ];
   lines.forEach((line, i) => text(ctx, line, cx, 414 + i * 32, 21, PALETTE.ink, 'center', ''));

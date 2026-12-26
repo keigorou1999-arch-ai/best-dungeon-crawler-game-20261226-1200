@@ -3,6 +3,7 @@
 import { MAP, PALETTE, T_DOOR, T_DOOR_OPEN, T_FLOOR, T_STAIRS, T_BRAZIER, T_SHRINE, T_LAMP } from './config.js';
 import { roomAt } from './dungeon.js';
 import { isVisible } from './lighting.js';
+import { sealLeft } from './player.js';
 
 export const MINIMAP = { cell: 4, x: VIEW_X(), y: 20 };
 
@@ -74,8 +75,9 @@ export function drawMinimap(ctx, state) {
   const lit = floor.braziers.filter((b) => b.lit).length;
   ctx.fillText(`Braziers lit ${lit}/${floor.braziers.length}`, ox, oy + h + 18);
   ctx.textAlign = 'right';
-  let goal = 'Stairs down: not yet found';
-  if (floor.stairs && floor.explored[floor.stairs.y * MAP.width + floor.stairs.x]) goal = 'Stairs down: found';
+  const short = floor.stairs ? sealLeft(state) : 0;
+  let goal = short > 0 ? `Stair seal: light ${short} more` : 'Stairs unsealed';
+  if (short === 0 && floor.stairs && floor.explored[floor.stairs.y * MAP.width + floor.stairs.x]) goal = 'Stairs open: go down';
   if (floor.lamp) goal = floor.lamp.lit ? 'The Great Lamp burns' : 'Find the Great Lamp';
   ctx.fillText(goal, ox + w, oy + h + 18);
 }

@@ -16,7 +16,7 @@ function px(ctx, x, y, color, w = 1, h = 1) {
   ctx.fillRect(x * PIXEL, y * PIXEL, w * PIXEL, h * PIXEL);
 }
 
-function paintFloor(seed) {
+function paintFloor(seed, puddles = 0.07) {
   const rng = createRng(seed);
   const canvas = canvasTile();
   const ctx = canvas.getContext('2d');
@@ -38,11 +38,12 @@ function paintFloor(seed) {
     px(ctx, cx + 1, cy + 1, '#45433f');
     px(ctx, cx + 2, cy + 1, '#45433f');
   }
-  if (rng.chance(0.07)) {
+  if (rng.chance(puddles)) {
     // A brine puddle.
-    px(ctx, 3, 8, '#4b6d6a', 4, 2);
-    px(ctx, 4, 7, '#4b6d6a', 3, 1);
-    px(ctx, 4, 8, '#7aa8a2', 1, 1);
+    px(ctx, 2, 8, '#5b6f6b', 5, 2);
+    px(ctx, 3, 7, '#5b6f6b', 3, 1);
+    px(ctx, 3, 10, '#5b6f6b', 3, 1);
+    px(ctx, 3, 8, '#7d9792', 2, 1);
   }
   return canvas;
 }
@@ -113,32 +114,59 @@ function paintDoor(open) {
   return canvas;
 }
 
-function paintStairs() {
+function paintStairs(sealed) {
   const canvas = canvasTile();
   const ctx = canvas.getContext('2d');
   const steps = ['#8a857d', '#6a665f', '#4a4742', '#2e2c29', '#181715', '#0a0908'];
   for (let i = 0; i < steps.length; i += 1) px(ctx, i, i, steps[i], 12 - i * 2, 12 - i * 2);
   for (let i = 0; i < 5; i += 1) px(ctx, i, i, '#efe9da', 12 - i * 2, 0.5);
+  if (sealed) {
+    // A crust of white salt over the steps, cracked down the middle.
+    px(ctx, 1, 1, '#e9e3d2', 10, 10);
+    px(ctx, 2, 2, '#d3ccb8', 8, 8);
+    px(ctx, 5, 1, '#a49d8b', 1, 4);
+    px(ctx, 6, 4, '#a49d8b', 1, 3);
+    px(ctx, 5, 7, '#a49d8b', 1, 4);
+    px(ctx, 3, 3, '#fbf8ee', 1, 1);
+    px(ctx, 8, 6, '#fbf8ee', 1, 1);
+  }
   return canvas;
 }
 
-/** Variants of each tile kind; the map picks one per tile from a stable hash. */
-export function bakeTiles() {
+/** Tint a baked tile in place with a floor's own colour cast (multiply keeps the pixel art). */
+function tint(canvas, color) {
+  if (!color) return canvas;
+  const ctx = canvas.getContext('2d');
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.drawImage(canvas, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  return canvas;
+}
+
+/**
+ * Variants of each tile kind for one floor; the map picks one per tile from a stable hash. Each
+ * floor has its own cast of the same stone (`style.tint`) and its own share of brine puddles.
+ */
+export function bakeTiles(style = {}) {
   const floors = [];
   const faces = [];
   const tops = [];
   for (let v = 0; v < 8; v += 1) {
-    floors.push(paintFloor(101 + v * 17));
-    faces.push(paintWallFace(301 + v * 23, false));
-    tops.push(paintWallTop(501 + v * 7));
+    floors.push(tint(paintFloor(101 + v * 17, style.puddles ?? 0.07), style.tint));
+    faces.push(tint(paintWallFace(301 + v * 23, false), style.tint));
+    tops.push(tint(paintWallTop(501 + v * 7), style.tint));
   }
   return {
     floors,
     faces,
     tops,
-    crystal: [paintWallFace(901, true), paintWallFace(907, true)],
+    crystal: [tint(paintWallFace(901, true), style.tint), tint(paintWallFace(907, true), style.tint)],
     door: paintDoor(false),
-    doorOpen: paintDoor(true),
-    stairs: paintStairs(),
+    doorOpen: tint(paintDoor(true), style.tint),
+    stairs: paintStairs(false),
+    stairsSealed: paintStairs(true),
   };
 }

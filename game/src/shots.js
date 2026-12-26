@@ -135,6 +135,9 @@ function stageCover(world) {
   spawnFloater(state, crab.x - 0.5, crab.y - 0.9, '13', '#f4ecda', true);
   state.floaters[state.floaters.length - 1].life = 0.8;
   spawnBurst(state, crab.x, crab.y, '#5f9a94', 9, 2.2, 0.5, 5);
+  crab.vx = Math.cos(p.aim) * 5;
+  crab.vy = Math.sin(p.aim) * 5;
+  state.impacts.push({ x: crab.x + 0.35, y: crab.y - 0.3, angle: p.aim + 0.6, life: 0.1 });
   log(state, 'The brazier catches. The room is yours.', '#ffb35c');
   log(state, 'A Saltbound raises its pick.', '#e6dcc4');
   log(state, 'Your Keen Rusted Pick cracks the crab\'s shell.', '#efe6d2');
@@ -222,6 +225,7 @@ function stageBoss(world) {
   settle(state, 133.2);
   spawnFloater(state, boss.x, boss.y - 1.3, '24', '#ffd27a', true);
   spawnBurst(state, boss.x, boss.y - 0.4, '#ffb35c', 14, 3, 0.6, 5);
+  state.impacts.push({ x: boss.x - 0.45, y: boss.y - 0.6, angle: p.aim + 0.6, life: 0.1 });
   log(state, 'Floor 5: The Lamplighter\'s Well.', '#ffd27a');
   log(state, '"Who carries a light into my well?"', '#ffd27a');
   log(state, 'The Lamplighter drinks a brazier dry.', '#ffb35c');

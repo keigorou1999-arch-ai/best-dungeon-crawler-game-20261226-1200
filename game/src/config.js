@@ -71,11 +71,11 @@ export const CHARM_SLOTS = 2;
 
 /** The five floors: name, how fast the wick burns there, how dark it is, and who lives there. */
 export const FLOORS = [
-  { name: 'The Upper Drifts', burn: 0.0, ambient: 0.05, rooms: 10, monsters: { moth: 6, crab: 3 } },
-  { name: 'The Brine Galleries', burn: 0.06, ambient: 0.04, rooms: 11, monsters: { moth: 6, crab: 4, saltbound: 4 } },
-  { name: 'The Hush Seam', burn: 0.1, ambient: 0.03, rooms: 11, monsters: { moth: 5, crab: 3, saltbound: 5, hush: 4 } },
-  { name: 'The Tallow Chapel', burn: 0.14, ambient: 0.025, rooms: 12, monsters: { moth: 8, crab: 3, saltbound: 6, hush: 5 } },
-  { name: "The Lamplighter's Well", burn: 0.18, ambient: 0.02, rooms: 9, monsters: { moth: 4, saltbound: 4, hush: 3, lamplighter: 1 } },
+  { name: 'The Upper Drifts', seal: 3, tint: null, puddles: 0.05, burn: 0.0, ambient: 0.05, rooms: 10, monsters: { moth: 6, crab: 3 } },
+  { name: 'The Brine Galleries', seal: 3, tint: '#cfe4e2', puddles: 0.06, burn: 0.06, ambient: 0.04, rooms: 11, monsters: { moth: 6, crab: 4, saltbound: 4 } },
+  { name: 'The Hush Seam', seal: 4, tint: '#cdc6e4', puddles: 0.04, burn: 0.1, ambient: 0.03, rooms: 11, monsters: { moth: 5, crab: 3, saltbound: 5, hush: 4 } },
+  { name: 'The Tallow Chapel', seal: 4, tint: '#f2e2c0', puddles: 0.02, burn: 0.14, ambient: 0.025, rooms: 12, monsters: { moth: 8, crab: 3, saltbound: 6, hush: 5 } },
+  { name: "The Lamplighter's Well", seal: 0, tint: '#ecc9b4', puddles: 0.03, burn: 0.18, ambient: 0.02, rooms: 9, monsters: { moth: 4, saltbound: 4, hush: 3, lamplighter: 1 } },
 ];
 
 export const BEST_KEY = 'wick.best-floor';

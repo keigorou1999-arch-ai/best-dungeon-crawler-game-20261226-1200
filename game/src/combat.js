@@ -3,7 +3,7 @@
 // blow feel like it landed.
 import { MONSTERS } from './monsters.js';
 import { rollDrop } from './items.js';
-import { spawnBurst, spawnFloater } from './particles.js';
+import { spawnBurst, spawnFloater, spawnImpact } from './particles.js';
 
 export function log(state, text, color = '#efe6d2') {
   state.log.push({ text, color, time: state.time });
@@ -70,5 +70,6 @@ export function hurtMonster(state, m, amount, kx, ky, burn = false) {
   if (burn) m.burn = Math.max(m.burn, 2.5);
   spawnFloater(state, m.x, m.y - 0.6, String(dmg), dmg >= 15 ? '#ffd27a' : '#f4ecda', dmg >= 15);
   spawnBurst(state, m.x, m.y, def.blood, 7, 4, 0.4, 4);
+  spawnImpact(state, m.x - kx * 0.25, m.y - 0.25 - ky * 0.25, Math.atan2(ky, kx) + 0.6);
   if (m.hp <= 0) killMonster(state, m);
 }

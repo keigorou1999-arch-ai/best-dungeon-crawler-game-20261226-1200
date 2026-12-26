@@ -22,6 +22,11 @@ export function spawnEmber(state, x, y) {
   });
 }
 
+/** A white cross-shaped spark where a blow lands, gone in a tenth of a second. */
+export function spawnImpact(state, x, y, angle) {
+  state.impacts.push({ x, y, angle, life: 0.14 });
+}
+
 export function spawnFloater(state, x, y, text, color, big = false) {
   state.floaters.push({ x, y, text, color, life: 0.9, big });
 }
@@ -41,6 +46,29 @@ export function updateParticles(state, dt) {
     f.y -= dt * 0.9;
   }
   state.floaters = state.floaters.filter((f) => f.life > 0);
+  for (const hit of state.impacts) hit.life -= dt;
+  state.impacts = state.impacts.filter((hit) => hit.life > 0);
+}
+
+export function drawImpacts(ctx, state, camera) {
+  for (const hit of state.impacts) {
+    const k = hit.life / 0.14;
+    const x = (hit.x - camera.x) * TILE;
+    const y = (hit.y - camera.y) * TILE;
+    const r = 30 * (1.2 - k * 0.5);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(hit.angle);
+    ctx.globalAlpha = Math.min(1, k * 1.5);
+    ctx.fillStyle = '#fff6e6';
+    ctx.fillRect(-r, -3, r * 2, 6);
+    ctx.fillRect(-3, -r * 0.6, 6, r * 1.2);
+    ctx.fillStyle = '#ffd27a';
+    ctx.fillRect(-r * 0.5, -r * 0.5, 8, 8);
+    ctx.fillRect(r * 0.4, r * 0.3, 6, 6);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
 }
 
 export function drawParticles(ctx, state, camera) {

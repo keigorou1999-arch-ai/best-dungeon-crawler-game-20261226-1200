@@ -1,19 +1,21 @@
 // Paints the dungeon from above: remembered and lit tiles, props, loot on the floor, monsters and
 // the wick-bearer sorted by depth, then the light layer that multiplies it all, then what glows
 // through the dark (flames, the Hush's eyes, swing arcs, the red arcs of blows about to land).
-import { MAP, PIXEL, TILE, VIEW, T_BRAZIER, T_DOOR, T_DOOR_OPEN, T_LAMP, T_SHRINE, T_STAIRS, T_WALL, T_VOID } from './config.js';
+import { FLOORS, MAP, PIXEL, TILE, VIEW, T_FLOOR, T_BRAZIER, T_DOOR, T_DOOR_OPEN, T_LAMP, T_SHRINE, T_STAIRS, T_WALL, T_VOID } from './config.js';
 import { hash2 } from './rng.js';
+import { roomAt } from './dungeon.js';
 import { bakeTiles } from './tiles.js';
 import { bakeSprites, itemSprite } from './sprites.js';
 import { createLightLayer, drawLightLayer, isVisible, torchRadius } from './lighting.js';
 import { MONSTERS } from './monsters.js';
-import { drawFloaters, drawParticles } from './particles.js';
+import { drawFloaters, drawImpacts, drawParticles } from './particles.js';
+import { sealLeft } from './player.js';
 
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   canvas.width = VIEW.width;
   canvas.height = VIEW.height;
-  const tiles = bakeTiles();
+  const tiles = FLOORS.map((f) => bakeTiles({ tint: f.tint, puddles: f.puddles }));
   const sprites = bakeSprites();
   const layer = createLightLayer();
   return { canvas, ctx, tiles, sprites, layer, crystalFloor: null, crystalSet: null };
@@ -49,8 +51,9 @@ function isWallish(tile) {
 }
 
 function drawTiles(r, state, camera) {
-  const { ctx, tiles } = r;
+  const { ctx } = r;
   const floor = state.floor;
+  const tiles = r.tiles[state.depth - 1];
   if (r.crystalFloor !== floor) {
     r.crystalFloor = floor;
     r.crystalSet = new Set(floor.crystals.map((c) => c.y * MAP.width + c.x));
@@ -77,10 +80,11 @@ function drawTiles(r, state, camera) {
       ctx.drawImage(tiles.floors[v], sx, sy);
       if (tile === T_DOOR) ctx.drawImage(tiles.door, sx, sy);
       else if (tile === T_DOOR_OPEN) ctx.drawImage(tiles.doorOpen, sx, sy);
-      else if (tile === T_STAIRS) ctx.drawImage(tiles.stairs, sx, sy);
+      else if (tile === T_STAIRS) ctx.drawImage(sealLeft(state) > 0 ? tiles.stairsSealed : tiles.stairs, sx, sy);
       else if (tile === T_SHRINE) ctx.drawImage(r.sprites.shrine, sx, sy - 6);
       else if (tile === T_BRAZIER) ctx.drawImage(r.sprites.brazier, sx, sy - 4);
       else if (tile === T_LAMP) drawGreatLamp(ctx, sx, sy, floor.lamp && floor.lamp.lit);
+      if (tile === T_FLOOR) drawDeco(r, floor, x, y, i, sx, sy);
       // A shadow line where a floor tile meets the wall face above it.
       if (y > 0 && isWallish(floor.tiles[i - MAP.width])) {
         ctx.fillStyle = 'rgba(10,8,6,0.45)';
@@ -88,6 +92,18 @@ function drawTiles(r, state, camera) {
       }
     }
   }
+}
+
+const DECO = ['bones', 'rubble', 'rubble'];
+
+/** Now and then, against a room's wall, old bones or fallen rubble. */
+function drawDeco(r, floor, x, y, i, sx, sy) {
+  if (hash2(x * 3 + 11, y * 5 + floor.depth) > 0.09) return;
+  const w = MAP.width;
+  const byWall = isWallish(floor.tiles[i - w]) || isWallish(floor.tiles[i + w]) || isWallish(floor.tiles[i - 1]) || isWallish(floor.tiles[i + 1]);
+  if (!byWall || roomAt(floor.rooms, x, y) < 0) return;
+  const name = DECO[Math.floor(hash2(x + 7, y + 3) * DECO.length)];
+  r.ctx.drawImage(r.sprites[name], sx, sy);
 }
 
 function drawGreatLamp(ctx, sx, sy, lit) {
@@ -162,6 +178,18 @@ function drawMonster(r, state, m, camera) {
   let ox = 0;
   if ((m.state === 'windup') && m.kind === 'crab') ox = Math.sin(state.time * 70) * 3;
   const img = m.flash > 0 ? sprites[`${def.sprite}:flash`] : sprites[def.sprite];
+  // Afterimages behind anything thrown back hard or charging.
+  const speed = Math.hypot(m.vx, m.vy);
+  const dashing = m.kind === 'crab' && m.state === 'dash';
+  if ((speed > 2.5 || dashing) && m.kind !== 'moth') {
+    const ux = dashing ? -Math.cos(m.aim) : -m.vx / (speed || 1);
+    const uy = dashing ? -Math.sin(m.aim) : -m.vy / (speed || 1);
+    for (let n = 2; n >= 1; n -= 1) {
+      ctx.globalAlpha = 0.18 * (3 - n);
+      drawSprite(ctx, sprites[def.sprite], x + ux * n * 16, y + uy * n * 16 + (big ? 26 : 14) * K, m.facing < 0, bob);
+    }
+    ctx.globalAlpha = 1;
+  }
   if (m.kind === 'moth') {
     // Wings beat by squashing the sprite sideways.
     const squash = 0.6 + Math.abs(Math.sin(state.time * 22 + m.phase)) * 0.4;
@@ -455,6 +483,7 @@ export function drawWorld(r, state) {
   drawProjectiles(r, state, camera);
   drawSwing(r, state, camera);
   drawParticles(ctx, state, camera);
+  drawImpacts(ctx, state, camera);
   drawFloaters(ctx, state, camera);
   drawVignette(ctx, state);
   return camera;
