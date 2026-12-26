@@ -507,15 +507,15 @@ function drawReach(r, state, camera) {
   // The label sits on the ring itself, on a small dark tab, at the first spot around it that is on
   // screen and clear of the HUD panels.
   const label = `wick ${Math.ceil(p.wick)} = light ${torchRadius(p).toFixed(1)} tiles`;
-  ctx.font = 'bold 16px Georgia, serif';
+  ctx.font = 'bold 22px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const w = ctx.measureText(label).width + 18;
+  const w = ctx.measureText(label).width + 24;
   let at = null;
   for (const a of [-Math.PI / 2, -2.3, -0.85, Math.PI, 0, 2.4, 0.75]) {
     const lx = x + Math.cos(a) * radius;
     const ly = y + Math.sin(a) * radius;
-    if (lx - w / 2 < 8 || lx + w / 2 > VIEW.width - 8 || ly < 14 || ly > VIEW.height - 130) continue;
+    if (lx - w / 2 < 8 || lx + w / 2 > VIEW.width - 8 || ly < 20 || ly > VIEW.height - 130) continue;
     if (lx - w / 2 < 380 && ly < 120) continue;
     if (lx + w / 2 > 990 && ly < 240) continue;
     at = { lx, ly };
@@ -523,10 +523,10 @@ function drawReach(r, state, camera) {
   }
   if (at) {
     ctx.fillStyle = 'rgba(12,9,7,0.88)';
-    ctx.fillRect(at.lx - w / 2, at.ly - 12, w, 24);
+    ctx.fillRect(at.lx - w / 2, at.ly - 17, w, 34);
     ctx.strokeStyle = low ? 'rgba(240,110,80,0.95)' : 'rgba(255,190,110,0.85)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(at.lx - w / 2 + 0.5, at.ly - 11.5, w - 1, 23);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(at.lx - w / 2 + 1, at.ly - 16, w - 2, 32);
     ctx.fillStyle = low ? '#ffb39a' : '#ffd8a0';
     ctx.fillText(label, at.lx, at.ly + 1);
   }

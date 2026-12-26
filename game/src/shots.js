@@ -159,13 +159,17 @@ function stageHush(world) {
   p.x = room.x + 2.5;
   p.y = room.cy + 0.5;
   p.wick = 14;
+  // A crab's claw a moment ago took 12: the ring has just pulled in from where wick 26 reached.
+  p.lostFrom = 26;
+  p.lostLife = 0.7;
   p.weapon = makeWeapon('spear', 'long');
   p.charms = [makeCharm('hearthstone'), makeCharm('boots')];
-  p.bag = [makeStack('tallow', 0), makeStack('oil', 1), makeStack('salt', 12), makeWeapon('pick'), null, null, null, null];
-  p.bag[0] = null;
+  p.bag = [makeStack('oil', 1), makeStack('salt', 12), makeWeapon('pick', 'keen'), makeCharm('mothwing'), makeWeapon('censer', 'ember'), makeStack('salt', 3), null, null];
   state.monsters = [];
   state.items = [];
   addMonster(state, 'hush', p.x + 1.9, p.y + 1.3, { phase: 4 });
+  const crab = addMonster(state, 'crab', p.x - 1.1, p.y + 0.9, { hp: 18 });
+  crab.facing = 1;
   addMonster(state, 'moth', p.x + 1.1, p.y - 2.4, { burn: 1.2, phase: 2 });
   const fx = Math.floor(p.x + 1);
   const fy = Math.floor(p.y - 2);
@@ -173,7 +177,9 @@ function stageHush(world) {
     if (!isSolid(state.floor.tiles[tileIndex(fx + dx, fy + dy)])) state.fires.push({ x: fx + dx, y: fy + dy, life: 3.5 });
   }
   addLoot(state, makeStack('oil', 1), p.x - 1.0, p.y - 1.6);
-  addLoot(state, makeCharm('glasswick'), p.x - 0.8, p.y + 1.6);
+  addLoot(state, makeCharm('glasswick'), p.x - 0.4, p.y + 2.0);
+  addLoot(state, makeStack('tallow', 1), p.x + 3.2, p.y - 0.6);
+  addLoot(state, makeWeapon('knives', 'thirsty'), p.x + 0.6, p.y + 2.3);
   p.aim = Math.atan2(1.3, 1.9);
   p.facing = 1;
   p.swing = { t: 0.07, dur: 0.2, angle: p.aim, stats: { reach: 2.9, arc: 34 }, done: true };
@@ -185,6 +191,8 @@ function stageHush(world) {
   }
   updateLight(state);
   for (let n = 0; n < 24; n += 1) spawnBurst(state, fx + 0.5, fy + 0.4, n % 2 ? '#ff8a3d' : '#ffd27a', 1, 1.2, 0.8, 4);
+  spawnFloater(state, p.x - 0.2, p.y - 1.4, '-12 wick', '#ff8f6a', true);
+  log(state, 'A crab claw: -12 wick, your light pulls in.', '#ff8f6a');
   log(state, 'Your wick is short. Something waits past the light.', '#cfc8ff');
   log(state, 'The moth flies into the burning oil.', '#e9dcae');
   return { screen: 'play', ui: { hover: null, prompt: null, mouse: { x: 0, y: 0 }, fade: 0 } };

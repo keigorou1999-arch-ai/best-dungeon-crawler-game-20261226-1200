@@ -11,7 +11,7 @@ stands for; just after a blow, a red band shows the light you lost). Eight
 floors down the Saltwell, an old salt mine, you light the cold brazier in each room to win the
 room back, throw oil at what fears fire, and change weapons and charms to suit the floor.
 
-![WICK, floor 2: a lit brazier room mid-fight](screenshots/1-cover.jpg)
+![WICK, floor 3: wick 14, the light just pulled in after a crab claw, eyes wait past its edge](screenshots/1-dark.jpg)
 
 - **Light is health.** Wick 100 = torch reach 8.4 tiles; at 14 it is 4.5 tiles. The wick also
   burns by itself (0.22 to 0.40 a second, faster on deeper floors), so rooms never drag.
