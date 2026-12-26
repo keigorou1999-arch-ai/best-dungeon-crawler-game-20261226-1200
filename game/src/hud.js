@@ -106,7 +106,7 @@ function drawGear(ctx, sprites, state, hover) {
   text(ctx, 'HAND', rects.weapon.x, rects.weapon.y - 8, { size: 13, color: PALETTE.inkMuted, weight: 'bold' });
   text(ctx, 'CHARMS', rects.charms[0].x, rects.charms[0].y - 8, { size: 13, color: PALETTE.inkMuted, weight: 'bold' });
   text(ctx, 'INVENTORY', rects.bag[0].x, rects.bag[0].y - 8, { size: 13, color: PALETTE.inkMuted, weight: 'bold' });
-  text(ctx, 'click or 1-8 to use · Q eats tallow', rects.bag[INVENTORY_SLOTS - 1].x + SLOT, rects.bag[0].y - 8, { size: 13, color: PALETTE.inkDim, align: 'right' });
+  text(ctx, 'click or 1-8 to use · Q eats tallow · Tab ledger', rects.bag[INVENTORY_SLOTS - 1].x + SLOT, rects.bag[0].y - 8, { size: 13, color: PALETTE.inkDim, align: 'right' });
   drawSlot(ctx, sprites, rects.weapon, p.weapon, null, hover === 'weapon');
   for (let i = 0; i < CHARM_SLOTS; i += 1) drawSlot(ctx, sprites, rects.charms[i], p.charms[i], null, hover === `charm${i}`);
   for (let i = 0; i < INVENTORY_SLOTS; i += 1) drawSlot(ctx, sprites, rects.bag[i], p.bag[i], String(i + 1), hover === `bag${i}`);

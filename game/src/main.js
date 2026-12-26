@@ -1,6 +1,6 @@
 // Boot and the one loop of WICK. Input is read every frame, the run advances in fixed 1/60 s
 // steps, and the renderer paints the dungeon, then the HUD, then whichever screen is up (title,
-// play, pause, death, the lit Saltwell).
+// play, pause, the ledger, death, the lit Saltwell).
 //
 // ?seed=N fixes the dungeon. ?shot=<scene> (see shots.js) stages a scene for a screenshot instead
 // of running the loop, paints it and sets window.__shotReady.
@@ -10,6 +10,7 @@ import { createInput, inside } from './input.js';
 import { cameraFor, createRenderer, drawWorld } from './render.js';
 import { drawHud, slotRects } from './hud.js';
 import { drawDeath, drawFloorCard, drawPause, drawTitle, drawVictory } from './screens.js';
+import { drawLedger } from './ledger.js';
 import { nearestInteraction } from './player.js';
 import { createAudio } from './audio.js';
 import { stageShot } from './shots.js';
@@ -65,6 +66,10 @@ function paint(screen, ui) {
   const camera = drawWorld(renderer, state, { reach: screen === 'play' || screen === 'pause' });
   if (screen === 'title') {
     drawTitle(ctx, renderer.sprites, state.time, ui.best ?? 0);
+    return;
+  }
+  if (screen === 'ledger') {
+    drawLedger(ctx, renderer.sprites);
     return;
   }
   drawHud(ctx, renderer.sprites, state, camera, ui);
@@ -150,6 +155,7 @@ function runGame() {
       if (input.took('Enter') || input.takeClick()) begin();
     } else if (screen === 'play') {
       if (input.took('Escape') || input.took('p')) screen = 'pause';
+      else if (input.took('Tab')) screen = 'ledger';
       accumulator += dt;
       const camera = cameraFor(state);
       let controls = controlsFor(camera);
@@ -191,6 +197,10 @@ function runGame() {
       } else overTimer = 0;
     } else if (screen === 'pause') {
       if (input.took('Escape') || input.took('p')) screen = 'play';
+      last = now;
+    } else if (screen === 'ledger') {
+      if (input.took('Tab') || input.took('Escape')) screen = 'play';
+      input.takeClick();
       last = now;
     } else if (screen === 'dead' || screen === 'won') {
       if (input.took('Enter') || input.takeClick()) begin();

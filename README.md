@@ -40,11 +40,12 @@ room back, throw oil at what fears fire, and change weapons and charms to suit t
 
 Controls: WASD or arrows move · mouse aims · left click or Space strikes · right click throws oil ·
 E uses (take gear, open chests, light braziers, stairs) · Q eats tallow · 1-8 or click uses a bag
-slot · Esc pauses · M mutes.
+slot · Tab opens the Saltwell Ledger (every weapon with its numbers, every charm, each floor's
+dwellers) · Esc pauses · M mutes.
 
 Plain ES modules on one canvas, no library, no image or sound files (the pixel art is drawn from
 letter grids in `game/src/sprites.js`, the sounds are synthesised in `game/src/audio.js`), no
-network request. `?seed=N` fixes the dungeon; `?shot=cover|hush|boss|title` renders the
+network request. `?seed=N` fixes the dungeon; `?shot=hush|cover|boss|ledger|title` renders the
 screenshot scenes.
 
 ## Run it

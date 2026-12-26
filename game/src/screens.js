@@ -59,7 +59,7 @@ export function drawTitle(ctx, sprites, time, best) {
   ];
   lines.forEach((line, i) => text(ctx, line, cx, 414 + i * 32, 21, PALETTE.ink, 'center', ''));
   text(ctx, '8 floors  ·  10 dwellers  ·  6 weapons x 7 edges = 42  ·  10 charms  ·  oil, tallow, salt shrines', cx, 510, 17, PALETTE.brass, 'center', '');
-  const controls = 'WASD move  ·  mouse aim  ·  left click strike  ·  right click throw oil  ·  E use  ·  Q tallow  ·  1-8 bag';
+  const controls = 'WASD move  ·  mouse aim  ·  left click strike  ·  right click throw oil  ·  E use  ·  Q tallow  ·  1-8 bag  ·  Tab ledger';
   text(ctx, controls, cx, 546, 17, PALETTE.inkMuted, 'center', '');
   const pulse = 0.65 + 0.35 * Math.sin(time * 3);
   ctx.globalAlpha = pulse;

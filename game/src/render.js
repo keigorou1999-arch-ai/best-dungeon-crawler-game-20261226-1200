@@ -308,14 +308,14 @@ function drawEyes(r, state, camera) {
     const blink = Math.sin(state.time * 0.9 + m.phase) > 0.96 ? 0.2 : 1;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    glow(ctx, x, y + 3, 26, '#6d62c8', 0.5 * blink);
+    glow(ctx, x, y + 3, 38, '#6d62c8', 0.6 * blink);
     ctx.restore();
     ctx.fillStyle = `rgba(222,216,255,${0.95 * blink})`;
-    ctx.fillRect(x - 13, y, 9, 5);
-    ctx.fillRect(x + 4, y, 9, 5);
+    ctx.fillRect(x - 16, y - 1, 12, 7);
+    ctx.fillRect(x + 4, y - 1, 12, 7);
     ctx.fillStyle = `rgba(255,255,255,${blink})`;
-    ctx.fillRect(x - 10, y + 1, 3, 3);
-    ctx.fillRect(x + 7, y + 1, 3, 3);
+    ctx.fillRect(x - 12, y + 1, 4, 4);
+    ctx.fillRect(x + 8, y + 1, 4, 4);
   }
 }
 

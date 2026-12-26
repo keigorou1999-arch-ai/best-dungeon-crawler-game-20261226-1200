@@ -4,6 +4,7 @@
 //   cover - floor 2, a lit brazier room mid-fight: Saltbound winding up, crab, moths (one a Cinder Moth), loot about
 //   hush  - floor 3, a low wick in the dark: the Hush's eyes beyond the light, oil burning, moths
 //   boss  - floor 8, the Lamplighter's well: fire bolts, a raised lantern-pole, a Pit Foreman's wide swing, burning floor
+//   ledger - the Tab ledger over the cover's room: 42 weapons, 10 charms, 8 floors and who lives there
 //   loot  - floor 1, a chest just opened, gear spilled on the floor, the bag's tooltip open
 import { FLOORS, MAP, depthStep } from './config.js';
 import { walkDistances, tileIndex } from './dungeon.js';
@@ -153,10 +154,13 @@ function stageHush(world) {
   world.enterFloor(3);
   state.kills = 27;
   state.doorsOpened = 15;
-  const { room, d } = brazierRoom(state, 2);
+  // The widest of the nearer brazier rooms, with the wick-bearer in its middle: the floor runs on
+  // past the ring on every side, so the light visibly stops where the wick says it does.
+  const options = [0, 1, 2, 3, 4].map((n) => brazierRoom(state, n));
+  const { room, d } = options.reduce((best, o) => (o.room.w * o.room.h > best.room.w * best.room.h ? o : best));
   exploreFrom(state, d + 14);
   const p = state.player;
-  p.x = room.x + 2.5;
+  p.x = room.cx + 0.5;
   p.y = room.cy + 0.5;
   p.wick = 14;
   // A crab's claw a moment ago took 12: the ring has just pulled in from where wick 26 reached.
@@ -320,6 +324,7 @@ export function stageShot(name, world) {
   if (name === 'hush') return stageHush(world);
   if (name === 'boss') return stageBoss(world);
   if (name === 'loot') return stageLoot(world);
+  if (name === 'ledger') return { ...stageCover(world), screen: 'ledger' };
   world.state.time = 0.52;
   return { screen: 'title', ui: { best: 0 } };
 }
