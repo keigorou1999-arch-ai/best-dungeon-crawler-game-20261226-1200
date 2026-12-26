@@ -100,7 +100,7 @@ function stageCover(world) {
   state.kills = 14;
   state.doorsOpened = 9;
   state.saltFound = 41;
-  const { b, room, d } = brazierRoom(state, 1);
+  const { b, room, d } = brazierRoom(state, 3);
   exploreFrom(state, d + 34);
   // The rooms already walked through have their braziers lit, as a player would have left them.
   for (const other of state.floor.braziers) {
@@ -112,9 +112,9 @@ function stageCover(world) {
   const p = state.player;
   p.x = room.cx + 0.5;
   p.y = room.cy + 0.6;
-  p.wick = 61;
+  p.wick = 38;
   p.weapon = makeWeapon('pick', 'keen');
-  p.charms = [makeCharm('salteye'), null];
+  p.charms = [makeCharm('hearthstone'), null];
   p.bag = [makeStack('tallow', 2), makeStack('oil', 3), makeStack('salt', 27), makeWeapon('spear'), makeCharm('mothwing'), null, null, null];
   state.monsters = [];
   state.items = [];
@@ -138,8 +138,9 @@ function stageCover(world) {
   crab.vx = Math.cos(p.aim) * 5;
   crab.vy = Math.sin(p.aim) * 5;
   state.impacts.push({ x: crab.x + 0.35, y: crab.y - 0.3, angle: p.aim + 0.6, life: 0.1 });
+  spawnFloater(state, p.x + 0.2, p.y - 1.5, '-9 wick', '#ff8f6a', true);
   log(state, 'The brazier catches. The room is yours.', '#ffb35c');
-  log(state, 'A Saltbound raises its pick.', '#e6dcc4');
+  log(state, 'A moth bites: -9 wick, your light pulls in.', '#ff8f6a');
   log(state, 'Your Keen Rusted Pick cracks the crab\'s shell.', '#efe6d2');
   return { screen: 'play', ui: { hover: null, prompt: null, mouse: { x: 0, y: 0 }, fade: 0 } };
 }

@@ -62,7 +62,7 @@ function hoverSlot(mouse) {
 function paint(screen, ui) {
   const ctx = renderer.ctx;
   const state = world.state;
-  const camera = drawWorld(renderer, state);
+  const camera = drawWorld(renderer, state, { reach: screen === 'play' || screen === 'pause' });
   if (screen === 'title') {
     drawTitle(ctx, renderer.sprites, state.time, ui.best ?? 0);
     return;

@@ -51,8 +51,9 @@ export function drawTitle(ctx, sprites, time, best) {
     'Moths drink your flame. The Hush walks only where it is dark.',
   ];
   lines.forEach((line, i) => text(ctx, line, cx, 414 + i * 32, 21, PALETTE.ink, 'center', ''));
+  text(ctx, '5 floors  ·  5 dwellers  ·  4 weapons x 5 edges = 20  ·  6 charms  ·  oil, tallow, salt shrines', cx, 510, 17, PALETTE.brass, 'center', '');
   const controls = 'WASD move  ·  mouse aim  ·  left click strike  ·  right click throw oil  ·  E use  ·  Q tallow  ·  1-8 bag';
-  text(ctx, controls, cx, 540, 17, PALETTE.inkMuted, 'center', '');
+  text(ctx, controls, cx, 546, 17, PALETTE.inkMuted, 'center', '');
   const pulse = 0.65 + 0.35 * Math.sin(time * 3);
   ctx.globalAlpha = pulse;
   text(ctx, 'Click or press Enter to descend', cx, 600, 26, PALETTE.ink);

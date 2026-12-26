@@ -449,6 +449,57 @@ function drawScorch(r, state, camera) {
   }
 }
 
+/**
+ * The edge of your torchlight, drawn as a thin dashed ring with the wick it stands for. The ring is
+ * your health bar laid on the floor: take a blow and it pulls in towards you.
+ */
+function drawReach(r, state, camera) {
+  const p = state.player;
+  if (state.over) return;
+  const { ctx } = r;
+  const x = screenX(camera, p.x);
+  const y = screenY(camera, p.y);
+  const radius = torchRadius(p) * TILE;
+  const low = p.wick / p.maxWick < 0.3;
+  const breathe = 0.72 + 0.1 * Math.sin(state.time * 3);
+  ctx.save();
+  ctx.strokeStyle = low ? `rgba(240,110,80,${breathe})` : `rgba(255,190,110,${breathe})`;
+  ctx.lineWidth = 3;
+  ctx.setLineDash([12, 10]);
+  ctx.lineDashOffset = -state.time * 6;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // The label sits on the ring itself, on a small dark tab, at the first spot around it that is on
+  // screen and clear of the HUD panels.
+  const label = `wick ${Math.ceil(p.wick)} = light ${torchRadius(p).toFixed(1)} tiles`;
+  ctx.font = 'bold 16px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const w = ctx.measureText(label).width + 18;
+  let at = null;
+  for (const a of [-Math.PI / 2, -2.3, -0.85, Math.PI, 0, 2.4, 0.75]) {
+    const lx = x + Math.cos(a) * radius;
+    const ly = y + Math.sin(a) * radius;
+    if (lx - w / 2 < 8 || lx + w / 2 > VIEW.width - 8 || ly < 14 || ly > VIEW.height - 130) continue;
+    if (lx - w / 2 < 380 && ly < 120) continue;
+    if (lx + w / 2 > 990 && ly < 240) continue;
+    at = { lx, ly };
+    break;
+  }
+  if (at) {
+    ctx.fillStyle = 'rgba(12,9,7,0.88)';
+    ctx.fillRect(at.lx - w / 2, at.ly - 12, w, 24);
+    ctx.strokeStyle = low ? 'rgba(240,110,80,0.95)' : 'rgba(255,190,110,0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(at.lx - w / 2 + 0.5, at.ly - 11.5, w - 1, 23);
+    ctx.fillStyle = low ? '#ffb39a' : '#ffd8a0';
+    ctx.fillText(label, at.lx, at.ly + 1);
+  }
+  ctx.restore();
+}
+
 function drawVignette(ctx, state) {
   const p = state.player;
   const share = p.wick / p.maxWick;
@@ -464,7 +515,7 @@ function drawVignette(ctx, state) {
 }
 
 /** Paint the whole map view for this frame; returns the camera so the HUD can place prompts. */
-export function drawWorld(r, state) {
+export function drawWorld(r, state, opts = { reach: true }) {
   const { ctx } = r;
   const camera = cameraFor(state);
   ctx.fillStyle = '#050405';
@@ -486,6 +537,7 @@ export function drawWorld(r, state) {
   drawImpacts(ctx, state, camera);
   drawFloaters(ctx, state, camera);
   drawVignette(ctx, state);
+  if (opts.reach) drawReach(r, state, camera);
   return camera;
 }
 
