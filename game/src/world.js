@@ -5,7 +5,7 @@ import { createRng } from './rng.js';
 import { buildFloor } from './populate.js';
 import { isSolid, tileAt } from './physics.js';
 import { updateLight } from './lighting.js';
-import { buildFlowField, separateMonsters, updateMonster } from './monsters.js';
+import { MONSTERS, brainOf, buildFlowField, separateMonsters, updateMonster } from './monsters.js';
 import { eatTallow, makePlayer, nearestInteraction, startSwing, throwOil, updatePlayer, useSlot } from './player.js';
 import { hurtMonster, hurtPlayer, killMonster, log } from './combat.js';
 import { spawnBurst, spawnEmber, updateParticles } from './particles.js';
@@ -114,7 +114,8 @@ export function createWorld(seed) {
       if (state.fx.chance(0.35)) spawnEmber(state, fire.x + 0.5, fire.y + 0.7);
       for (const m of state.monsters) {
         if (m.dead || Math.floor(m.x) !== fire.x || Math.floor(m.y) !== fire.y) continue;
-        m.hp -= (m.kind === 'moth' ? 40 : 12) * dt;
+        if (MONSTERS[m.kind].fireproof) continue;
+        m.hp -= (brainOf(m.kind) === 'moth' ? 40 : 12) * dt;
         m.burn = Math.max(m.burn, 1.2);
         m.awake = true;
       }

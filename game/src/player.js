@@ -184,7 +184,7 @@ export function nearestInteraction(state) {
     if (!chest.open) offer(distance(p, chest), 'Open the salt-crusted chest', () => openChest(state, chest));
   }
   for (const b of floor.braziers) {
-    if (!b.lit) offer(distance(p, { x: b.x + 0.5, y: b.y + 0.5 }), `Light the brazier (+${WICK.brazierGift} wick)`, () => lightBrazier(state, b));
+    if (!b.lit) offer(distance(p, { x: b.x + 0.5, y: b.y + 0.5 }), `Light the brazier (+${brazierGift(p, b)} wick)`, () => lightBrazier(state, b));
   }
   if (floor.shrine) {
     const s = floor.shrine;
@@ -242,10 +242,16 @@ function openChest(state, chest) {
   state.sounds.push('chest');
 }
 
+/** Wick a brazier gives when lit: +22, or +8 when a Snuffer (or the Lamplighter) put it out; twice that with the Hearthstone. */
+export function brazierGift(p, b) {
+  const base = b.relit ? WICK.relitGift : WICK.brazierGift;
+  return hasCharm(p, 'hearthstone') ? base * 2 : base;
+}
+
 export function lightBrazier(state, b) {
   const p = state.player;
   b.lit = true;
-  const gift = hasCharm(p, 'hearthstone') ? WICK.brazierGift * 2 : WICK.brazierGift;
+  const gift = brazierGift(p, b);
   p.wick = Math.min(p.maxWick, p.wick + gift);
   const room = state.floor.rooms[b.room];
   if (room) {

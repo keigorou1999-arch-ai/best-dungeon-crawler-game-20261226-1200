@@ -24,10 +24,14 @@ room back, throw oil at what fears fire, and change weapons and charms to suit t
 - **Eight floors:** the Upper Drifts, the Brine Galleries, the Hush Seam, the Drowned Stope, the
   Tallow Chapel, the Ember Vein, the Pale Cistern and the Lamplighter's Well, each with its own
   stone, dwellers and burn rate.
-- **Five dwellers:** the Tallow Moth (drinks your flame, flies into fire), the Brine Crab
+- **Ten dwellers:** the Tallow Moth (drinks your flame, flies into fire), the Brine Crab
   (shelled, charges in a line), the Saltbound (raises its pick; a red arc shows where it lands),
   the Hush (can only walk in the dark: a long wick keeps it off), and the Lamplighter, keeper of
-  floor 8, who throws fire and drinks your braziers dry.
+  floor 8, who throws fire and drinks your braziers dry. Deeper down come their kin: the Cinder
+  Moth (fire cannot hurt it, so oil is wasted), the Salt Hermit (blows under 18 glance off its
+  shell), the Pit Foreman (a maul: a wider, longer, slower swing), the Gloam (a small, quick Hush
+  that comes in packs) and the Snuffer, which walks to your lit braziers and pinches them out;
+  a brazier lit again gives only +8 wick.
 - **Gear that changes the fight:** Rusted Pick (wide), Hook Spear (long, narrow), Censer Chain
   (all around, sets alight), Salt Cleaver (slow, splits shells), Pit Maul (very slow, flings foes), Gutting Knives (a
   flurry), each plain or Keen, Long, Quick, Ember, Heavy or Thirsty (hits give wick back):

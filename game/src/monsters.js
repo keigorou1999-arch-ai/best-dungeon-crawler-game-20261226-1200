@@ -4,6 +4,12 @@
 //   Saltbound    - a salted miner; raises its pick (you see the arc coming) and strikes there.
 //   The Hush     - lives in the dark: it cannot enter bright light, so a low wick lets it close.
 //   Lamplighter  - the floor-8 keeper: throws fire, drinks lit braziers, calls moths.
+// and five deeper kin that share a way of fighting (`brain`) but change the fight:
+//   Cinder Moth  - a moth that fire cannot hurt: oil and Ember edges do nothing to it.
+//   Salt Hermit  - a crab under a salt shell: blows under 18 glance off, and it charges farther.
+//   Pit Foreman  - a Saltbound with a maul: a wider, longer, slower swing.
+//   Gloam        - a small, quick Hush that comes in numbers.
+//   Snuffer      - goes for your lit braziers and pinches them out; relit, a brazier gives only +8.
 import { MAP, T_FLOOR, T_DOOR_OPEN, T_STAIRS } from './config.js';
 import { isSolid, moveBody, angleDiff, distance } from './physics.js';
 import { lineOfSight } from './fov.js';
@@ -17,7 +23,24 @@ export const MONSTERS = {
   saltbound: { name: 'Saltbound', hp: 24, speed: 1.95, radius: 0.33, damage: 14, sprite: 'saltbound', blood: '#e6dcc4', knockTaken: 4 },
   hush: { name: 'The Hush', hp: 20, speed: 3.0, radius: 0.33, damage: 16, sprite: 'hush', blood: '#3a3550', knockTaken: 5 },
   lamplighter: { name: 'The Lamplighter', hp: 220, speed: 1.6, radius: 0.55, damage: 20, sprite: 'lamplighter', blood: '#ffb35c', knockTaken: 0.6 },
+  cindermoth: { name: 'Cinder Moth', brain: 'moth', hp: 10, speed: 3.7, radius: 0.28, damage: 7, sprite: 'cindermoth', blood: '#ff9a4a', knockTaken: 6, fireproof: true },
+  hermit: { name: 'Salt Hermit', brain: 'crab', hp: 44, speed: 0.95, radius: 0.42, damage: 16, sprite: 'hermit', blood: '#e8e2d0', knockTaken: 1.2, shell: true, shellCap: 18, dash: 10 },
+  foreman: { name: 'Pit Foreman', brain: 'saltbound', hp: 38, speed: 1.7, radius: 0.36, damage: 18, sprite: 'foreman', blood: '#e6dcc4', knockTaken: 2.5, reach: 2.2, arc: 1.35, windup: 0.75 },
+  gloam: { name: 'Gloam', brain: 'hush', hp: 11, speed: 3.9, radius: 0.27, damage: 9, sprite: 'gloam', blood: '#3a3550', knockTaken: 7 },
+  snuffer: { name: 'Snuffer', brain: 'snuffer', hp: 18, speed: 2.4, radius: 0.3, damage: 8, sprite: 'snuffer', blood: '#8c9096', knockTaken: 5 },
 };
+
+/** The way of fighting a kind of dweller uses (its own kind unless it borrows one). */
+export function brainOf(kind) {
+  return MONSTERS[kind]?.brain ?? kind;
+}
+
+/** How far and how wide a pick-swinger's blow lands, and how long it is raised first. */
+export function swingOf(kind) {
+  const def = MONSTERS[kind];
+  if (kind === 'lamplighter') return { reach: 2.2, arc: 1.1, windup: 0.7 };
+  return { reach: def.reach ?? 1.75, arc: def.arc ?? 0.95, windup: def.windup ?? 0.55 };
+}
 
 let nextId = 1;
 
@@ -136,8 +159,8 @@ function updateMoth(state, m, dt, dist) {
   dx /= len;
   dy /= len;
   const wobble = Math.sin(state.time * 7 + m.phase) * 0.9;
-  walk(state, m, dx - dy * wobble, dy + dx * wobble, MONSTERS.moth.speed, dt);
-  if (target === p && touchPlayer(state, m, dist, MONSTERS.moth.damage, 1.1)) {
+  walk(state, m, dx - dy * wobble, dy + dx * wobble, MONSTERS[m.kind].speed, dt);
+  if (target === p && touchPlayer(state, m, dist, MONSTERS[m.kind].damage, 1.1)) {
     m.state = 'flee';
     m.timer = 0.8;
     log(state, 'A moth drinks at your flame.', '#e9dcae');
@@ -146,7 +169,7 @@ function updateMoth(state, m, dt, dist) {
 
 function updateCrab(state, m, dt, dist) {
   const p = state.player;
-  const def = MONSTERS.crab;
+  const def = MONSTERS[m.kind];
   if (m.state === 'windup') {
     m.timer -= dt;
     if (m.timer <= 0) {
@@ -159,7 +182,7 @@ function updateCrab(state, m, dt, dist) {
   if (m.state === 'dash') {
     m.timer -= dt;
     const before = { x: m.x, y: m.y };
-    walk(state, m, Math.cos(m.aim), Math.sin(m.aim), 8, dt);
+    walk(state, m, Math.cos(m.aim), Math.sin(m.aim), def.dash ?? 8, dt);
     touchPlayer(state, m, distance(m, p), def.damage, 0.8);
     if (m.timer <= 0 || distance(before, m) < 0.02) {
       m.state = 'recover';
@@ -186,7 +209,8 @@ function updateCrab(state, m, dt, dist) {
 
 function updateSaltbound(state, m, dt, dist) {
   const p = state.player;
-  const def = MONSTERS.saltbound;
+  const def = MONSTERS[m.kind];
+  const swing = swingOf(m.kind);
   if (m.state === 'windup') {
     m.timer -= dt;
     if (m.timer <= 0) {
@@ -195,7 +219,7 @@ function updateSaltbound(state, m, dt, dist) {
       m.strike = 0.15;
       state.sounds.push('swing');
       const a = Math.atan2(p.y - m.y, p.x - m.x);
-      if (distance(m, p) < 1.75 && Math.abs(angleDiff(a, m.aim)) < 0.95) hurtPlayer(state, def.damage, 'saltbound');
+      if (distance(m, p) < swing.reach && Math.abs(angleDiff(a, m.aim)) < swing.arc) hurtPlayer(state, def.damage, m.kind);
     }
     return;
   }
@@ -205,16 +229,16 @@ function updateSaltbound(state, m, dt, dist) {
     return;
   }
   const [dx, dy] = wayToPlayer(state, m);
-  if (dist > 1.1) walk(state, m, dx, dy, def.speed, dt);
-  if (dist < 1.5) {
+  if (dist > swing.reach - 0.65) walk(state, m, dx, dy, def.speed, dt);
+  if (dist < swing.reach - 0.25) {
     m.state = 'windup';
-    m.timer = 0.55;
+    m.timer = swing.windup;
     m.aim = Math.atan2(p.y - m.y, p.x - m.x);
   }
 }
 
 function updateHush(state, m, dt, dist) {
-  const def = MONSTERS.hush;
+  const def = MONSTERS[m.kind];
   const p = state.player;
   const here = brightness(state.floor, m.x, m.y);
   // Brazier light and fire scorch it; it shrinks away from your torch unless it is close enough to lunge.
@@ -285,6 +309,7 @@ function updateLamplighter(state, m, dt, dist) {
     for (const b of state.floor.braziers) {
       if (b.lit && Math.hypot(b.x - m.x, b.y - m.y) < 9) {
         b.lit = false;
+        b.relit = true;
         m.hp = Math.min(m.maxHp, m.hp + 15);
         spawnBurst(state, b.x + 0.5, b.y + 0.3, '#ffb35c', 14, 3, 0.8, 4);
         log(state, 'The Lamplighter drinks a brazier dry.', '#ffb35c');
@@ -302,7 +327,40 @@ function updateLamplighter(state, m, dt, dist) {
   }
 }
 
-const BRAINS = { moth: updateMoth, crab: updateCrab, saltbound: updateSaltbound, hush: updateHush, lamplighter: updateLamplighter };
+function updateSnuffer(state, m, dt, dist) {
+  const def = MONSTERS[m.kind];
+  // It wants the nearest lit brazier it can see, and only turns on you when you stand in its way.
+  let goal = null;
+  let best = 9;
+  for (const b of state.floor.braziers) {
+    if (!b.lit) continue;
+    const d = Math.hypot(b.x + 0.5 - m.x, b.y + 0.5 - m.y);
+    if (d < best && lineOfSight(state.floor.tiles, m.x, m.y, b.x + 0.5, b.y + 0.5)) {
+      best = d;
+      goal = b;
+    }
+  }
+  if (goal && dist > 1.6) {
+    m.state = 'seek';
+    if (best < 1.5) {
+      goal.lit = false;
+      goal.relit = true;
+      spawnBurst(state, goal.x + 0.5, goal.y + 0.3, '#8c9096', 16, 2.5, 0.9, 5);
+      log(state, 'A Snuffer pinches out a brazier. Relit, it gives only +8.', '#b8bcc2');
+      state.sounds.push('swing');
+    } else {
+      const len = best || 1;
+      walk(state, m, (goal.x + 0.5 - m.x) / len, (goal.y + 0.5 - m.y) / len, def.speed, dt);
+    }
+    return;
+  }
+  m.state = 'chase';
+  const [dx, dy] = wayToPlayer(state, m);
+  walk(state, m, dx, dy, def.speed, dt);
+  touchPlayer(state, m, dist, def.damage, 1.0);
+}
+
+const BRAINS = { moth: updateMoth, crab: updateCrab, saltbound: updateSaltbound, hush: updateHush, lamplighter: updateLamplighter, snuffer: updateSnuffer };
 
 /** One step of one monster: knockback, burning, its brain if awake. */
 export function updateMonster(state, m, dt) {
@@ -317,12 +375,13 @@ export function updateMonster(state, m, dt) {
   }
   if (m.burn > 0) {
     m.burn -= dt;
-    m.hp -= (m.kind === 'moth' ? 20 : 5) * dt;
+    if (def.fireproof) m.burn = 0;
+    else m.hp -= (brainOf(m.kind) === 'moth' ? 20 : 5) * dt;
     if (state.fx.chance(0.4)) spawnBurst(state, m.x, m.y - 0.2, '#ff8a3d', 1, 1.5, 0.5, 3);
   }
   const dist = distance(m, state.player);
   notice(state, m, dist);
-  if (m.awake && !state.over && dist < 24) BRAINS[m.kind](state, m, dt, dist);
+  if (m.awake && !state.over && dist < 24) BRAINS[brainOf(m.kind)](state, m, dt, dist);
   if (m.kind === 'lamplighter' && !m.awake && dist < 6) {
     m.awake = true;
     log(state, '"Who carries a light into my well?"', '#ffd27a');

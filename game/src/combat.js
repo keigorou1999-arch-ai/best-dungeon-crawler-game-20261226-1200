@@ -1,7 +1,7 @@
 // Who hurts whom: damage to the wick-bearer (which dims the torch), damage to monsters with
 // knockback, burning, deaths and what they drop, and the screen shake and hit-stop that make a
 // blow feel like it landed.
-import { MONSTERS } from './monsters.js';
+import { MONSTERS, brainOf } from './monsters.js';
 import { rollDrop } from './items.js';
 import { spawnBurst, spawnFloater, spawnImpact } from './particles.js';
 
@@ -14,7 +14,7 @@ export function hurtPlayer(state, amount, source) {
   const p = state.player;
   if (p.invuln > 0 || state.over) return false;
   let dmg = amount;
-  if (source === 'moth' && p.charms.some((c) => c && c.base === 'mothwing')) dmg *= 0.5;
+  if (brainOf(source) === 'moth' && p.charms.some((c) => c && c.base === 'mothwing')) dmg *= 0.5;
   dmg = Math.round(dmg * state.floorDef.harm);
   // Remember how far the light reached before the blow, so the lost ring of light can be shown.
   p.lostFrom = Math.max(p.lostLife > 0 ? p.lostFrom : 0, p.wick);
@@ -70,13 +70,13 @@ export function hurtMonster(state, m, amount, kx, ky, burn = false) {
   if (m.dead) return;
   const def = MONSTERS[m.kind];
   let dmg = amount;
-  if (def.shell && amount < 12) dmg = Math.max(1, Math.round(amount * 0.6));
+  if (def.shell && amount < (def.shellCap ?? 12)) dmg = Math.max(1, Math.round(amount * 0.6));
   m.hp -= dmg;
   m.flash = 0.12;
   m.awake = true;
   m.vx += kx * def.knockTaken;
   m.vy += ky * def.knockTaken;
-  if (burn) m.burn = Math.max(m.burn, 2.5);
+  if (burn && !def.fireproof) m.burn = Math.max(m.burn, 2.5);
   spawnFloater(state, m.x, m.y - 0.6, String(dmg), dmg >= 15 ? '#ffd27a' : '#f4ecda', dmg >= 15);
   spawnBurst(state, m.x, m.y, def.blood, 7, 4, 0.4, 4);
   spawnImpact(state, m.x - kx * 0.25, m.y - 0.25 - ky * 0.25, Math.atan2(ky, kx) + 0.6);

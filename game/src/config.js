@@ -62,6 +62,8 @@ export const WICK = {
   /** Wick gained per second while standing in a lit brazier's light. */
   hearth: 3.5,
   brazierGift: 22,
+  /** A brazier put out by a Snuffer or the Lamplighter gives this much when lit again. */
+  relitGift: 8,
 };
 
 export const PLAYER_SPEED = 4.6;
@@ -73,12 +75,12 @@ export const CHARM_SLOTS = 2;
 export const FLOORS = [
   { name: 'The Upper Drifts', seal: 3, tint: null, puddles: 0.05, burn: 0.0, ambient: 0.05, rooms: 10, monsters: { moth: 6, crab: 3 } },
   { name: 'The Brine Galleries', seal: 3, tint: '#cfe4e2', puddles: 0.06, burn: 0.04, ambient: 0.045, rooms: 11, monsters: { moth: 6, crab: 4, saltbound: 3 } },
-  { name: 'The Hush Seam', seal: 4, tint: '#cdc6e4', puddles: 0.04, burn: 0.07, ambient: 0.035, rooms: 11, monsters: { moth: 5, crab: 3, saltbound: 4, hush: 3 } },
-  { name: 'The Drowned Stope', seal: 4, tint: '#bcd6dc', puddles: 0.14, burn: 0.08, ambient: 0.035, rooms: 11, monsters: { moth: 4, crab: 7, saltbound: 3, hush: 2 } },
-  { name: 'The Tallow Chapel', seal: 4, tint: '#f2e2c0', puddles: 0.02, burn: 0.1, ambient: 0.03, rooms: 12, monsters: { moth: 9, crab: 2, saltbound: 5, hush: 4 } },
-  { name: 'The Ember Vein', seal: 4, tint: '#f0c4a4', puddles: 0.01, burn: 0.13, ambient: 0.028, rooms: 12, monsters: { moth: 6, crab: 3, saltbound: 7, hush: 4 } },
-  { name: 'The Pale Cistern', seal: 5, tint: '#dcd8cc', puddles: 0.09, burn: 0.15, ambient: 0.022, rooms: 12, monsters: { moth: 6, crab: 4, saltbound: 5, hush: 7 } },
-  { name: "The Lamplighter's Well", seal: 0, tint: '#ecc9b4', puddles: 0.03, burn: 0.18, ambient: 0.02, rooms: 9, monsters: { moth: 4, saltbound: 4, hush: 3, lamplighter: 1 } },
+  { name: 'The Hush Seam', seal: 4, tint: '#cdc6e4', puddles: 0.04, burn: 0.07, ambient: 0.035, rooms: 11, monsters: { moth: 5, crab: 3, saltbound: 4, hush: 2, gloam: 2 } },
+  { name: 'The Drowned Stope', seal: 4, tint: '#bcd6dc', puddles: 0.14, burn: 0.08, ambient: 0.035, rooms: 11, monsters: { moth: 4, crab: 5, hermit: 2, saltbound: 3, hush: 2, gloam: 1 } },
+  { name: 'The Tallow Chapel', seal: 4, tint: '#f2e2c0', puddles: 0.02, burn: 0.1, ambient: 0.03, rooms: 12, monsters: { moth: 6, cindermoth: 3, crab: 2, saltbound: 5, hush: 3, snuffer: 2 } },
+  { name: 'The Ember Vein', seal: 4, tint: '#f0c4a4', puddles: 0.01, burn: 0.13, ambient: 0.028, rooms: 12, monsters: { moth: 3, cindermoth: 3, crab: 3, saltbound: 4, foreman: 2, hush: 3, snuffer: 2 } },
+  { name: 'The Pale Cistern', seal: 5, tint: '#dcd8cc', puddles: 0.09, burn: 0.15, ambient: 0.022, rooms: 12, monsters: { moth: 3, cindermoth: 3, crab: 2, hermit: 2, saltbound: 3, foreman: 2, hush: 4, gloam: 4, snuffer: 2 } },
+  { name: "The Lamplighter's Well", seal: 0, tint: '#ecc9b4', puddles: 0.03, burn: 0.18, ambient: 0.02, rooms: 9, monsters: { moth: 2, cindermoth: 2, saltbound: 2, foreman: 2, hush: 2, gloam: 2, lamplighter: 1 } },
 ];
 
 /** How far down floor `depth` is, from 0 (the top) to 4 (the well): monsters' toughness and the harm they do grow with it. */

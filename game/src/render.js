@@ -7,7 +7,7 @@ import { roomAt } from './dungeon.js';
 import { bakeTiles } from './tiles.js';
 import { bakeSprites, itemSprite } from './sprites.js';
 import { createLightLayer, drawLightLayer, isVisible, torchRadius } from './lighting.js';
-import { MONSTERS } from './monsters.js';
+import { MONSTERS, brainOf, swingOf } from './monsters.js';
 import { drawFloaters, drawImpacts, drawParticles } from './particles.js';
 import { sealLeft } from './player.js';
 
@@ -171,17 +171,18 @@ function drawMonster(r, state, m, camera) {
   const y = screenY(camera, m.y);
   const big = m.kind === 'lamplighter';
   drawShadow(ctx, x, y + (big ? 20 : 12) * K, (big ? 40 : 18) * K);
+  const brain = brainOf(m.kind);
   let bob = 0;
-  if (m.kind === 'moth') bob = Math.sin(state.time * 18 + m.phase) * 4 - 10;
-  else if (m.kind === 'hush') bob = Math.sin(state.time * 3 + m.phase) * 3 - 4;
+  if (brain === 'moth') bob = Math.sin(state.time * 18 + m.phase) * 4 - 10;
+  else if (brain === 'hush') bob = Math.sin(state.time * 3 + m.phase) * 3 - 4;
   else bob = Math.abs(Math.sin(state.time * 8 + m.phase)) * -2;
   let ox = 0;
-  if ((m.state === 'windup') && m.kind === 'crab') ox = Math.sin(state.time * 70) * 3;
+  if ((m.state === 'windup') && brain === 'crab') ox = Math.sin(state.time * 70) * 3;
   const img = m.flash > 0 ? sprites[`${def.sprite}:flash`] : sprites[def.sprite];
   // Afterimages behind anything thrown back hard or charging.
   const speed = Math.hypot(m.vx, m.vy);
-  const dashing = m.kind === 'crab' && m.state === 'dash';
-  if ((speed > 2.5 || dashing) && m.kind !== 'moth') {
+  const dashing = brain === 'crab' && m.state === 'dash';
+  if ((speed > 2.5 || dashing) && brain !== 'moth') {
     const ux = dashing ? -Math.cos(m.aim) : -m.vx / (speed || 1);
     const uy = dashing ? -Math.sin(m.aim) : -m.vy / (speed || 1);
     for (let n = 2; n >= 1; n -= 1) {
@@ -190,7 +191,7 @@ function drawMonster(r, state, m, camera) {
     }
     ctx.globalAlpha = 1;
   }
-  if (m.kind === 'moth') {
+  if (brain === 'moth') {
     // Wings beat by squashing the sprite sideways.
     const squash = 0.6 + Math.abs(Math.sin(state.time * 22 + m.phase)) * 0.4;
     ctx.save();
@@ -297,7 +298,7 @@ function drawEyes(r, state, camera) {
   const { ctx } = r;
   const p = state.player;
   for (const m of state.monsters) {
-    if (m.kind !== 'hush') continue;
+    if (brainOf(m.kind) !== 'hush') continue;
     const d = Math.hypot(m.x - p.x, m.y - p.y);
     if (d > 10 || isVisible(state.floor, m.x, m.y)) continue;
     const i = Math.floor(m.y) * MAP.width + Math.floor(m.x);
@@ -373,10 +374,12 @@ function drawTelegraphs(r, state, camera) {
     if (!isVisible(state.floor, m.x, m.y)) continue;
     const x = screenX(camera, m.x);
     const y = screenY(camera, m.y);
-    if (m.state === 'windup' && (m.kind === 'saltbound' || m.kind === 'lamplighter')) {
-      const reach = (m.kind === 'lamplighter' ? 2.2 : 1.75) * TILE;
-      const half = m.kind === 'lamplighter' ? 1.1 : 0.95;
-      const total = m.kind === 'lamplighter' ? 0.7 : 0.55;
+    const brain = brainOf(m.kind);
+    if (m.state === 'windup' && (brain === 'saltbound' || brain === 'lamplighter')) {
+      const swing = swingOf(m.kind);
+      const reach = swing.reach * TILE;
+      const half = swing.arc;
+      const total = swing.windup;
       const fill = 1 - m.timer / total;
       ctx.strokeStyle = 'rgba(235,96,64,0.85)';
       ctx.lineWidth = 3;
@@ -389,18 +392,18 @@ function drawTelegraphs(r, state, camera) {
       ctx.arc(x, y, reach * fill, m.aim - half, m.aim + half);
       ctx.closePath();
       ctx.fill();
-    } else if (m.state === 'windup' && m.kind === 'crab') {
+    } else if (m.state === 'windup' && brain === 'crab') {
       ctx.strokeStyle = 'rgba(230,90,60,0.7)';
       ctx.lineWidth = 4;
       ctx.setLineDash([10, 8]);
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(x + Math.cos(m.aim) * TILE * 4, y + Math.sin(m.aim) * TILE * 4);
+      ctx.lineTo(x + Math.cos(m.aim) * TILE * (MONSTERS[m.kind].dash ? 5 : 4), y + Math.sin(m.aim) * TILE * (MONSTERS[m.kind].dash ? 5 : 4));
       ctx.stroke();
       ctx.setLineDash([]);
     }
     if (m.strike > 0) {
-      const reach = (m.kind === 'lamplighter' ? 2.2 : 1.75) * TILE;
+      const reach = swingOf(m.kind).reach * TILE;
       ctx.strokeStyle = 'rgba(255,240,220,0.8)';
       ctx.lineWidth = 6;
       ctx.beginPath();

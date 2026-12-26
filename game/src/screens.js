@@ -27,6 +27,13 @@ function rule(ctx, y, w = 420) {
 export function drawTitle(ctx, sprites, time, best) {
   shade(ctx, 0.55);
   const cx = VIEW.width / 2;
+  // A soft pool of dark behind the words, so the room behind them stays a mood and not a clutter.
+  const pool = ctx.createRadialGradient(cx, 360, 60, cx, 360, 560);
+  pool.addColorStop(0, 'rgba(6,5,4,0.82)');
+  pool.addColorStop(0.55, 'rgba(6,5,4,0.6)');
+  pool.addColorStop(1, 'rgba(6,5,4,0)');
+  ctx.fillStyle = pool;
+  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   text(ctx, 'THE SALTWELL · EIGHT FLOORS DOWN', cx, 132, 18, PALETTE.brass);
   text(ctx, 'WICK', cx, 292, 140, '#f3e3c0');
   // The I of WICK is a candle: a flame burns on top of it.
@@ -48,10 +55,10 @@ export function drawTitle(ctx, sprites, time, best) {
   const lines = [
     'Every blow you take shortens your wick, and your torch shrinks with it.',
     'Light cold braziers to win rooms back (+22 wick) and melt the salt off the stairs.',
-    'Moths drink your flame. The Hush walks only where it is dark.',
+    'Moths drink your flame. The Hush walks only where it is dark. Snuffers put your braziers out.',
   ];
   lines.forEach((line, i) => text(ctx, line, cx, 414 + i * 32, 21, PALETTE.ink, 'center', ''));
-  text(ctx, '8 floors  ·  5 dwellers  ·  6 weapons x 7 edges = 42  ·  10 charms  ·  oil, tallow, salt shrines', cx, 510, 17, PALETTE.brass, 'center', '');
+  text(ctx, '8 floors  ·  10 dwellers  ·  6 weapons x 7 edges = 42  ·  10 charms  ·  oil, tallow, salt shrines', cx, 510, 17, PALETTE.brass, 'center', '');
   const controls = 'WASD move  ·  mouse aim  ·  left click strike  ·  right click throw oil  ·  E use  ·  Q tallow  ·  1-8 bag';
   text(ctx, controls, cx, 546, 17, PALETTE.inkMuted, 'center', '');
   const pulse = 0.65 + 0.35 * Math.sin(time * 3);
@@ -67,13 +74,20 @@ const DWELLERS = [
   ['crab', 'Brine Crab', 'charges in a line'],
   ['saltbound', 'Saltbound', 'shows its swing'],
   ['hush', 'The Hush', 'only in the dark'],
+  ['cindermoth', 'Cinder Moth', 'fire-proof'],
+  ['hermit', 'Salt Hermit', 'shell turns blows'],
+  ['foreman', 'Pit Foreman', 'swings wide'],
+  ['gloam', 'Gloam', 'comes in packs'],
+  ['snuffer', 'Snuffer', 'puts braziers out'],
   ['lamplighter', 'The Lamplighter', 'keeper of floor 8'],
 ];
 
-/** The five kinds of Saltwell dweller along the foot of the title, each with what it does. */
+/** The ten kinds of Saltwell dweller along the foot of the title, each with what it does. */
 function drawDwellers(ctx, sprites, time) {
-  const gap = 210;
-  const x0 = VIEW.width / 2 - gap * 2;
+  const gap = 124;
+  const x0 = VIEW.width / 2 - gap * (DWELLERS.length - 1) / 2;
+  ctx.fillStyle = 'rgba(6,5,4,0.7)';
+  ctx.fillRect(0, 662, VIEW.width, VIEW.height - 662);
   DWELLERS.forEach(([sprite, name, note], i) => {
     const x = x0 + i * gap;
     const img = sprites[sprite];
@@ -82,8 +96,8 @@ function drawDwellers(ctx, sprites, time) {
     const h = img.height * scale;
     const bob = Math.sin(time * 3 + i) * 3;
     ctx.drawImage(img, Math.round(x - w / 2), Math.round(752 - h + bob - 34), w, h);
-    text(ctx, name, x, 752, 17, PALETTE.ink);
-    text(ctx, note, x, 774, 14, PALETTE.inkMuted, 'center', 'italic');
+    text(ctx, name, x, 752, 15, PALETTE.ink);
+    text(ctx, note, x, 774, 13, PALETTE.inkMuted, 'center', 'italic');
   });
 }
 

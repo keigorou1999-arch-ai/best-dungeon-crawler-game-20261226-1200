@@ -1,5 +1,5 @@
 // The pixel art of WICK, drawn as 12x12 letter grids (one letter, one colour) and baked once into
-// canvases: the wick-bearer, the five kinds of Saltwell dwellers, every item and the props.
+// canvases: the wick-bearer, the ten kinds of Saltwell dwellers, every item and the props.
 import { PIXEL } from './config.js';
 
 const COLORS = {
@@ -41,6 +41,31 @@ const ART = {
     '........ggg.', '........gwg.', '........gFg.', '...kkk...g..',
     '..kcCck..I..', '.kcbbbck.I..', '.kcvbvck.I..', '.kcbbbckbI..',
     '.kccCcccci..', 'kcCcCcCck...', 'kcCcCcCck...', 'kkkkkkkkk...',
+  ],
+  cindermoth: [
+    '............', '.FF......FF.', 'FoFF....FFoF', 'FooFF..FFooF',
+    'FoFoFkkFoFoF', '.FFoFkkFoFF.', '..FFkffkFF..', '.FoFkkkkFoF.',
+    'FooFFkkFFooF', 'FoFF.kk.FFoF', '.FF......FF.', '............',
+  ],
+  hermit: [
+    '............', '....xxxx....', '..xxOxxOxx..', '.xOxxOxxxOx.',
+    '.xxOxxxxOxx.', 'kBBBBBBBBBBk', 'kTtkettetkTk', '.kttttttttk.',
+    'kTtttttttttk', '.kTTTTTTTTk.', 'k.k.k..k.k.k', '............',
+  ],
+  foreman: [
+    '..gggg.iii..', '.gGfGg.iIi..', '.kbbbk..d...', '.kekek..d...',
+    '.kbbbk..d...', '..kBk...d...', '.kxxbbbbd...', 'kbxbBbbkd...',
+    'kbkbbbbk....', 'kbkBBBBk....', '.kb..kb.....', '.kk..kk.....',
+  ],
+  gloam: [
+    '............', '............', '.....hh.....', '...hhNNhh...',
+    '..hNNNNNNh..', '.hNNwNNwNNh.', '.hNNvNNvNNh.', '.hNNNNNNNNh.',
+    '..hNNhhNNh..', '..h.hNNh.h..', '.h...hh...h.', '............',
+  ],
+  snuffer: [
+    '.......III..', '......IiiI..', '......IiiI..', '...kkk.Id...',
+    '..kIIIk.d...', '.kIeIeIkd...', '.kIIIIIkd...', '.kiIIIikd...',
+    'kiiIIIiikd..', 'kiIiiiIik...', '.kIk.kIk....', '.kk...kk....',
   ],
   salt: [
     '............', '............', '.....x......', '....xOx.....',

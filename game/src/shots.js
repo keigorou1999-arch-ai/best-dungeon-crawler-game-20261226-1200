@@ -1,9 +1,9 @@
 // The screenshot scenes behind ?shot=<name>. Each digs the real floor for its seed with the game's
 // own generator, walks the explored area out from the start as a player would have, and puts the
 // wick-bearer in a room with the monsters, loot and fire the scene is about. Same seed, same frame.
-//   cover - floor 2, a lit brazier room mid-fight: Saltbound winding up, crab, moth, loot about
+//   cover - floor 2, a lit brazier room mid-fight: Saltbound winding up, crab, moths (one a Cinder Moth), loot about
 //   hush  - floor 3, a low wick in the dark: the Hush's eyes beyond the light, oil burning, moths
-//   boss  - floor 8, the Lamplighter's well: fire bolts, a raised lantern-pole, burning floor
+//   boss  - floor 8, the Lamplighter's well: fire bolts, a raised lantern-pole, a Pit Foreman's wide swing, burning floor
 //   loot  - floor 1, a chest just opened, gear spilled on the floor, the bag's tooltip open
 import { FLOORS, MAP, depthStep } from './config.js';
 import { walkDistances, tileIndex } from './dungeon.js';
@@ -126,7 +126,7 @@ function stageCover(world) {
   const crab = addMonster(state, 'crab', p.x - 1.6, p.y + 1.2, { hp: 15 });
   crab.facing = 1;
   addMonster(state, 'moth', p.x - 1.2, p.y - 1.6, { phase: 2 });
-  addMonster(state, 'moth', p.x + 3.2, p.y + 1.6, { phase: 5 });
+  addMonster(state, 'cindermoth', p.x + 3.2, p.y + 1.6, { phase: 5 });
   addLoot(state, makeStack('salt', 6), p.x - 2.6, p.y - 0.4);
   addLoot(state, makeStack('tallow', 1), p.x + 2.4, p.y + 1.9);
   addLoot(state, makeWeapon('maul', 'heavy'), p.x - 0.3, p.y + 2.1);
@@ -181,7 +181,7 @@ function stageHush(world) {
   // Three more wait just past the edge of the light: seen, but only as eyes.
   for (const [a, r] of [[-0.2, 5.6], [0.5, 5.2], [1.4, 4.8]]) {
     const spot = darkSpot(state, a, r);
-    if (spot) addMonster(state, 'hush', spot.x, spot.y, { phase: a * 3 });
+    if (spot) addMonster(state, a > 1 ? 'gloam' : 'hush', spot.x, spot.y, { phase: a * 3 });
   }
   updateLight(state);
   for (let n = 0; n < 24; n += 1) spawnBurst(state, fx + 0.5, fy + 0.4, n % 2 ? '#ff8a3d' : '#ffd27a', 1, 1.2, 0.8, 4);
@@ -215,7 +215,7 @@ function stageBoss(world) {
   boss.hp = Math.round(boss.maxHp * 0.58);
   addMonster(state, 'moth', p.x - 1.5, p.y - 1.6, { phase: 1 });
   addMonster(state, 'moth', p.x + 1.0, p.y + 1.7, { phase: 4 });
-  addMonster(state, 'saltbound', p.x - 2.8, p.y + 0.6, { state: 'windup', timer: 0.3, facing: 1, aim: 0 });
+  addMonster(state, 'foreman', p.x - 2.8, p.y + 0.6, { state: 'windup', timer: 0.45, facing: 1, aim: 0 });
   state.projectiles.push({ kind: 'bolt', x: p.x + 1.3, y: p.y - 0.9, vx: -4, vy: 2.5, life: 1 });
   for (const [x, y, life] of [[1, 0, 3], [2, 0, 2], [1, 1, 4], [-3, -2, 2.5], [-4, -2, 1.5], [3, 2, 2.2]]) {
     const tx = Math.floor(p.x) + x;

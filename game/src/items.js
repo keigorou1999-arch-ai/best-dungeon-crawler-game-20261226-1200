@@ -115,6 +115,11 @@ const DROPS = {
   saltbound: [[0.7, 'salt', 4, 8], [0.22, 'tallow', 1, 1], [0.08, 'gear']],
   hush: [[0.45, 'oil', 1, 1], [0.3, 'salt', 2, 5]],
   lamplighter: [],
+  cindermoth: [[0.45, 'salt', 2, 4], [0.2, 'oil', 1, 1]],
+  hermit: [[0.85, 'salt', 6, 11], [0.2, 'oil', 1, 1], [0.1, 'gear']],
+  foreman: [[0.8, 'salt', 6, 10], [0.3, 'tallow', 1, 1], [0.14, 'gear']],
+  gloam: [[0.3, 'oil', 1, 1], [0.3, 'salt', 1, 3]],
+  snuffer: [[0.5, 'tallow', 1, 1], [0.4, 'salt', 2, 4]],
 };
 
 export function rollDrop(rng, kind, depth) {
