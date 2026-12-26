@@ -6,7 +6,7 @@
 
 **WICK** is a top-down dungeon crawler where every hit shrinks your torchlight: your health is how
 far you can see. Your health is the wick of the torch you carry: every blow shortens it and the
-circle you can see by shrinks with it (a dashed ring on the floor marks its edge, with the wick it
+circle you can see by shrinks with it (a dashed ring on the floor marks its edge and says the health it
 stands for; just after a blow, a red band shows the light you lost; when a brazier or tallow gives wick back, a gold band shows it swell). Eight
 floors down the Saltwell, an old salt mine, you light the cold brazier in each room to win the
 room back, throw oil at what fears fire, and change weapons and charms to suit the floor.

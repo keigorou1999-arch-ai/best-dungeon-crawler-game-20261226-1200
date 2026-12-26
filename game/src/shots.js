@@ -229,7 +229,7 @@ function stageBoss(world) {
   addMonster(state, 'moth', p.x - 1.5, p.y - 1.6, { phase: 1 });
   addMonster(state, 'moth', p.x + 1.0, p.y + 1.7, { phase: 4 });
   addMonster(state, 'foreman', p.x - 2.8, p.y + 0.6, { state: 'windup', timer: 0.45, facing: 1, aim: 0 });
-  state.projectiles.push({ kind: 'bolt', x: p.x + 1.3, y: p.y - 0.9, vx: -4, vy: 2.5, life: 1 });
+  state.projectiles.push({ kind: 'bolt', x: p.x + 1.1, y: p.y - 1.6, vx: -3.6, vy: 5.3, life: 1 });
   for (const [x, y, life] of [[1, 0, 3], [2, 0, 2], [1, 1, 4], [-3, -2, 2.5], [-4, -2, 1.5], [3, 2, 2.2]]) {
     const tx = Math.floor(p.x) + x;
     const ty = Math.floor(p.y) + y - 1;
@@ -240,7 +240,7 @@ function stageBoss(world) {
   p.facing = 1;
   p.swing = { t: 0.1, dur: 0.2, angle: p.aim, stats: { reach: 1.45, arc: 95 }, done: true };
   settle(state, 133.2);
-  spawnFloater(state, boss.x + 0.9, boss.y - 2.3, '24', '#ffd27a', true);
+  spawnFloater(state, boss.x + 1.55, boss.y - 0.2, '-24', '#ffd27a', true);
   spawnBurst(state, boss.x, boss.y - 0.4, '#ffb35c', 14, 3, 0.6, 5);
   state.impacts.push({ x: boss.x - 0.3, y: boss.y - 0.2, angle: p.aim + 0.6, life: 0.1 });
   log(state, `Floor ${FLOORS.length}: The Lamplighter's Well.`, '#ffd27a');

@@ -443,12 +443,29 @@ function drawProjectiles(r, state, camera) {
   }
   for (const shot of state.projectiles) {
     if (shot.kind !== 'bolt') continue;
+    // A fire bolt reads as a comet: a white-hot head with a tail of embers trailing back along its flight.
     const x = screenX(camera, shot.x);
     const y = screenY(camera, shot.y);
-    ctx.fillStyle = '#fff1c2';
-    ctx.fillRect(x - 6, y - 6, 12, 12);
+    const speed = Math.hypot(shot.vx, shot.vy) || 1;
+    const bx = -shot.vx / speed;
+    const by = -shot.vy / speed;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const halo = ctx.createRadialGradient(x, y, 2, x, y, 30);
+    halo.addColorStop(0, 'rgba(255,200,110,0.55)');
+    halo.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(x - 30, y - 30, 60, 60);
+    for (let n = 5; n >= 1; n -= 1) {
+      const size = 12 - n * 1.6;
+      ctx.fillStyle = `rgba(255,${150 - n * 14},${60 - n * 8},${0.75 - n * 0.11})`;
+      ctx.fillRect(x + bx * n * 9 - size / 2, y + by * n * 9 - size / 2, size, size);
+    }
+    ctx.restore();
     ctx.fillStyle = '#ff8a3d';
-    ctx.fillRect(x - 10, y - 3, 4, 6);
+    ctx.fillRect(x - 8, y - 8, 16, 16);
+    ctx.fillStyle = '#fff1c2';
+    ctx.fillRect(x - 5, y - 5, 10, 10);
   }
 }
 
@@ -546,11 +563,12 @@ function drawReach(r, state, camera) {
   ctx.setLineDash([]);
   // The label sits on the ring itself, on a small dark tab, at the first spot around it that is on
   // screen and clear of the HUD panels.
-  // While the ring is moving, the label says where it came from: "wick 26 → 14 = light 5.6 → 4.5 tiles".
+  // The wick is your health, so the label says so in plain words: "health 26 → 14 = sight 5.3 → 4.5 tiles"
+  // while the ring is moving, "health 74 = sight 6.6 tiles" while it is still.
   const from = p.lostLife > 0 && p.lostFrom > p.wick ? p.lostFrom : gained ? p.gainFrom : null;
   const label = from === null
-    ? `wick ${Math.ceil(p.wick)} = light ${torchRadius(p).toFixed(1)} tiles`
-    : `wick ${Math.ceil(from)} → ${Math.ceil(p.wick)} = light ${torchRadius({ ...p, wick: from }).toFixed(1)} → ${torchRadius(p).toFixed(1)} tiles`;
+    ? `health ${Math.ceil(p.wick)} = sight ${torchRadius(p).toFixed(1)} tiles`
+    : `health ${Math.ceil(from)} → ${Math.ceil(p.wick)} = sight ${torchRadius({ ...p, wick: from }).toFixed(1)} → ${torchRadius(p).toFixed(1)} tiles`;
   ctx.font = 'bold 22px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
