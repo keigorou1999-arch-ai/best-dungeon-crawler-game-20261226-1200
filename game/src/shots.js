@@ -212,8 +212,8 @@ function stageBoss(world) {
   const dist = walkDistances(floor.tiles, floor.start.cx, floor.start.cy);
   exploreFrom(state, dist[tileIndex(room.cx, room.cy)] + 6);
   const p = state.player;
-  p.x = room.cx - 2.5;
-  p.y = room.cy + 3.0;
+  p.x = room.cx - 1.5;
+  p.y = room.cy + 2.6;
   p.wick = 74;
   p.maxWick = 120;
   p.baseMax = 120;
@@ -223,7 +223,7 @@ function stageBoss(world) {
   p.bag = [makeStack('tallow', 3), makeStack('oil', 2), makeStack('salt', 9), makeWeapon('censer', 'quick'), makeCharm('salteye'), makeWeapon('spear', 'keen'), makeCharm('whetstone'), makeWeapon('maul', 'thirsty')];
   state.monsters = [];
   state.items = [];
-  const boss = addMonster(state, 'lamplighter', p.x + 2.6, p.y - 1.6, { state: 'chase', facing: -1 });
+  const boss = addMonster(state, 'lamplighter', p.x + 2.7, p.y - 0.9, { state: 'chase', facing: -1 });
   boss.hp = Math.round(boss.maxHp * 0.58);
   addMonster(state, 'moth', p.x - 1.5, p.y - 1.6, { phase: 1 });
   addMonster(state, 'moth', p.x + 1.0, p.y + 1.7, { phase: 4 });
@@ -239,9 +239,9 @@ function stageBoss(world) {
   p.facing = 1;
   p.swing = { t: 0.1, dur: 0.2, angle: p.aim, stats: { reach: 1.45, arc: 95 }, done: true };
   settle(state, 133.2);
-  spawnFloater(state, boss.x, boss.y - 1.3, '24', '#ffd27a', true);
+  spawnFloater(state, boss.x + 0.9, boss.y - 2.3, '24', '#ffd27a', true);
   spawnBurst(state, boss.x, boss.y - 0.4, '#ffb35c', 14, 3, 0.6, 5);
-  state.impacts.push({ x: boss.x - 0.45, y: boss.y - 0.6, angle: p.aim + 0.6, life: 0.1 });
+  state.impacts.push({ x: boss.x - 0.3, y: boss.y - 0.2, angle: p.aim + 0.6, life: 0.1 });
   log(state, `Floor ${FLOORS.length}: The Lamplighter's Well.`, '#ffd27a');
   log(state, '"Who carries a light into my well?"', '#ffd27a');
   log(state, 'The Lamplighter drinks a brazier dry.', '#ffb35c');

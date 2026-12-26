@@ -103,6 +103,10 @@ function drawWickMeter(ctx, state) {
 function drawGear(ctx, sprites, state, hover) {
   const p = state.player;
   const rects = slotRects();
+  // One board under the whole row, so the light ring and the dungeon never run through the labels.
+  const left = rects.weapon.x - 14;
+  const right = rects.bag[INVENTORY_SLOTS - 1].x + SLOT + 14;
+  panel(ctx, left, rects.bag[0].y - 30, right - left, SLOT + 42);
   text(ctx, 'HAND', rects.weapon.x, rects.weapon.y - 8, { size: 13, color: PALETTE.inkMuted, weight: 'bold' });
   text(ctx, 'CHARMS', rects.charms[0].x, rects.charms[0].y - 8, { size: 13, color: PALETTE.inkMuted, weight: 'bold' });
   text(ctx, 'INVENTORY', rects.bag[0].x, rects.bag[0].y - 8, { size: 13, color: PALETTE.inkMuted, weight: 'bold' });
@@ -121,7 +125,12 @@ function drawTooltip(ctx, state, hover, mouse) {
   else if (hover.startsWith('bag')) item = p.bag[Number(hover.slice(3))];
   if (!item) return;
   const lines = itemLines(item);
-  const w = 330;
+  // Wide enough for its longest line, so no description runs off the panel.
+  ctx.font = 'bold 18px Georgia, serif';
+  let w = ctx.measureText(itemName(item)).width + 28;
+  ctx.font = '15px Georgia, serif';
+  for (const line of lines) w = Math.max(w, ctx.measureText(line).width + 28);
+  w = Math.max(330, Math.ceil(w));
   const h = 42 + lines.length * 20;
   const x = Math.min(VIEW.width - w - 10, mouse.x - w / 2);
   const y = BAG_Y - h - 30;

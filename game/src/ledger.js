@@ -36,7 +36,11 @@ function panel(ctx, x, y, w, h, title, count) {
 
 function icon(ctx, sprites, name, x, y, size) {
   const img = sprites[`${name}:icon`];
-  ctx.drawImage(img, Math.round(x), Math.round(y), size, size);
+  // Fit inside a size x size square without stretching (the Lamplighter is taller than wide).
+  const k = size / Math.max(img.width, img.height);
+  const w = img.width * k;
+  const h = img.height * k;
+  ctx.drawImage(img, Math.round(x + (size - w) / 2), Math.round(y + (size - h) / 2), w, h);
 }
 
 /** Six weapons down, plain and the six edges across: 42 cells, each with its damage and swing time. */

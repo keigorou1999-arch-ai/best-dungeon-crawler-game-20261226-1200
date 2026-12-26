@@ -239,6 +239,11 @@ function drawFlame(ctx, x, y, size, time, seed) {
   ctx.fillRect(x - s * 0.5, y - s * 1.8, s, s * 1.2);
 }
 
+/** Where the Lamplighter's lantern hangs on screen: at the end of its pole, on the side it faces. */
+function lanternX(camera, m) {
+  return screenX(camera, m.x) + (m.facing < 0 ? -48 : 48);
+}
+
 function glow(ctx, x, y, radius, color, alpha) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
   g.addColorStop(0, color);
@@ -272,6 +277,9 @@ function drawGlows(r, state, camera) {
     if (shot.kind === 'bolt') glow(ctx, screenX(camera, shot.x), screenY(camera, shot.y), TILE * 0.9, '#ffb35c', 0.8);
   }
   if (floor.lamp && floor.lamp.lit) glow(ctx, screenX(camera, floor.lamp.x + 0.5), screenY(camera, floor.lamp.y), TILE * 3, '#ffd27a', 0.5);
+  for (const m of state.monsters) {
+    if (m.kind === 'lamplighter' && isVisible(floor, m.x, m.y)) glow(ctx, lanternX(camera, m), screenY(camera, m.y) - 70, TILE * 1.8, '#ffb35c', 0.55 + 0.08 * Math.sin(t * 10));
+  }
   ctx.restore();
 
   // Flames themselves, drawn bright over the light layer.
@@ -289,7 +297,7 @@ function drawGlows(r, state, camera) {
     drawFlame(ctx, screenX(camera, p.x) + p.facing * 23, screenY(camera, p.y) - 19 + bob, 0.55 + 0.35 * (p.wick / p.maxWick), t, 1);
   }
   for (const m of state.monsters) {
-    if (m.kind === 'lamplighter') drawFlame(ctx, screenX(camera, m.x) + (m.facing < 0 ? -35 : 35), screenY(camera, m.y) - 50, 1.2, t, 7);
+    if (m.kind === 'lamplighter') drawFlame(ctx, lanternX(camera, m), screenY(camera, m.y) - 62, 0.7, t, 7);
   }
 }
 

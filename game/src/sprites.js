@@ -37,10 +37,14 @@ const ART = {
     'nNNvwNNvwNNn', 'nNNNNNNNNNNn', 'nNNNnnnnNNNn', '.nNNNNNNNNn.',
     '.nNnNNNNnNn.', '..n.nNNn.n..', '.n...nn...n.', '............',
   ],
+  // The floor-8 keeper is drawn on a larger 16x18 grid: a hooded keeper in a wax-dripped robe,
+  // a pale mask with ember eyes, and a hooked pole with its lantern held out to the side.
   lamplighter: [
-    '........ggg.', '........gwg.', '........gFg.', '...kkk...g..',
-    '..kcCck..I..', '.kcbbbck.I..', '.kcvbvck.I..', '.kcbbbckbI..',
-    '.kccCcccci..', 'kcCcCcCck...', 'kcCcCcCck...', 'kkkkkkkkk...',
+    '..........dddd..', '..........d..d..', '..........d.gggg', '....kkkk..d.gwfg',
+    '...kCCCCk.d.gffg', '..kCcccCCkd.gFfg', '..kCkbbkCkd.gggg', '..kCbFbFbkd..G..',
+    '..kCkbbbkCd.....', '.kCCckbkcCdk....', '.kCccccccbbk....', 'kCcxcccccc.Ck...',
+    'kCcxcgccccccCk..', 'kCcxcccccccCck..', 'kCcxcgcccccCCk..', 'kCcxccccccccCk..',
+    'kCCxxxxxxxxxCCk.', 'kkkkkkkkkkkkkkk.',
   ],
   cindermoth: [
     '............', '.FF......FF.', 'FoFF....FFoF', 'FooFF..FFooF',
@@ -196,12 +200,14 @@ const ART = {
 
 function bake(rows, scale, solid = null) {
   const canvas = document.createElement('canvas');
-  canvas.width = 12 * scale;
-  canvas.height = 12 * scale;
+  const cols = Math.max(12, ...rows.map((row) => row.length));
+  const lines = Math.max(12, rows.length);
+  canvas.width = cols * scale;
+  canvas.height = lines * scale;
   const ctx = canvas.getContext('2d');
-  for (let y = 0; y < 12; y += 1) {
+  for (let y = 0; y < lines; y += 1) {
     const row = rows[y] ?? '';
-    for (let x = 0; x < 12; x += 1) {
+    for (let x = 0; x < cols; x += 1) {
       const ch = row[x] ?? '.';
       if (ch === '.') continue;
       ctx.fillStyle = solid ?? COLORS[ch] ?? '#ff00ff';
@@ -215,10 +221,10 @@ function bake(rows, scale, solid = null) {
 export function bakeSprites() {
   const sprites = {};
   for (const [name, rows] of Object.entries(ART)) {
-    const scale = name === 'lamplighter' ? PIXEL * 2 : PIXEL;
+    const scale = name === 'lamplighter' ? PIXEL + 3 : PIXEL;
     sprites[name] = bake(rows, scale);
     sprites[`${name}:flash`] = bake(rows, scale, '#fff6e6');
-    sprites[`${name}:icon`] = bake(rows, 3);
+    sprites[`${name}:icon`] = bake(rows, name === 'lamplighter' ? 2 : 3);
   }
   return sprites;
 }
