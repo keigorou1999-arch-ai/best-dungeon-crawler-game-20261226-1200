@@ -1,7 +1,7 @@
 // The screenshot scenes behind ?shot=<name>. Each digs the real floor for its seed with the game's
 // own generator, walks the explored area out from the start as a player would have, and puts the
 // wick-bearer in a room with the monsters, loot and fire the scene is about. Same seed, same frame.
-//   cover - floor 2, a lit brazier room mid-fight: Saltbound winding up, crab, moths (one a Cinder Moth), loot about
+//   cover - floor 2, a brazier just lit (+22 wick, the ring swells) mid-fight: Saltbound winding up, crab, moths (one a Cinder Moth), loot about
 //   hush  - floor 3, a low wick in the dark: the Hush's eyes beyond the light, oil burning, moths
 //   boss  - floor 8, the Lamplighter's well: fire bolts, a raised lantern-pole, a Pit Foreman's wide swing, burning floor
 //   ledger - the Tab ledger over the cover's room: 42 weapons, 10 charms, 8 floors and who lives there
@@ -114,11 +114,12 @@ function stageCover(world) {
   p.x = room.cx + 0.5;
   p.y = room.cy + 0.6;
   p.wick = 38;
-  // The moth's bite a moment ago took 9: the ring has just pulled in from where wick 47 reached.
-  p.lostFrom = 47;
-  p.lostLife = 0.7;
+  // The brazier caught a moment ago and gave 22: the ring has just swelled out from where wick 16 reached.
+  p.gainFrom = 16;
+  p.gainLife = 0.7;
+  p.lostLife = 0;
   p.weapon = makeWeapon('pick', 'keen');
-  p.charms = [makeCharm('hearthstone'), null];
+  p.charms = [makeCharm('boots'), null];
   p.bag = [makeStack('tallow', 2), makeStack('oil', 3), makeStack('salt', 27), makeWeapon('knives', 'thirsty'), makeCharm('saltcrown'), makeCharm('leechwax'), null, null];
   state.monsters = [];
   state.items = [];
@@ -136,15 +137,15 @@ function stageCover(world) {
   p.facing = -1;
   p.swing = { t: 0.09, dur: 0.2, angle: p.aim, stats: { reach: 1.4, arc: 110 }, done: true };
   settle(state, 41.3);
-  spawnFloater(state, crab.x - 0.5, crab.y - 0.9, '13', '#f4ecda', true);
+  spawnFloater(state, crab.x + 0.1, crab.y + 0.9, '13', '#f4ecda', true);
   state.floaters[state.floaters.length - 1].life = 0.8;
   spawnBurst(state, crab.x, crab.y, '#5f9a94', 9, 2.2, 0.5, 5);
   crab.vx = Math.cos(p.aim) * 5;
   crab.vy = Math.sin(p.aim) * 5;
   state.impacts.push({ x: crab.x + 0.35, y: crab.y - 0.3, angle: p.aim + 0.6, life: 0.1 });
-  spawnFloater(state, p.x + 0.2, p.y - 1.5, '-9 wick', '#ff8f6a', true);
-  log(state, 'The brazier catches. The room is yours.', '#ffb35c');
-  log(state, 'A moth bites: -9 wick, your light pulls in.', '#ff8f6a');
+  spawnFloater(state, p.x + 1.0, p.y - 2.0, '+22 wick', '#ffd27a', true);
+  log(state, 'You were down to wick 16 in the dark.', '#cfc8ff');
+  log(state, 'The brazier catches: +22 wick, your light swells.', '#ffd27a');
   log(state, 'Your Keen Rusted Pick cracks the crab\'s shell.', '#efe6d2');
   return { screen: 'play', ui: { hover: null, prompt: null, mouse: { x: 0, y: 0 }, fade: 0 } };
 }

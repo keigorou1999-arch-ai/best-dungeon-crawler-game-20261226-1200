@@ -50,6 +50,12 @@ function takeOne(p, kind) {
   return true;
 }
 
+/** Remember how far the light reached before it grew, so the ring can show the light won back. */
+function markGain(p) {
+  p.gainFrom = Math.min(p.gainLife > 0 ? p.gainFrom : Infinity, p.wick);
+  p.gainLife = 0.9;
+}
+
 export function eatTallow(state) {
   const p = state.player;
   if (p.wick > p.maxWick - 5) {
@@ -61,6 +67,7 @@ export function eatTallow(state) {
     return;
   }
   const gain = hasCharm(p, 'hearthstone') ? 45 : 30;
+  markGain(p);
   p.wick = Math.min(p.maxWick, p.wick + gain);
   spawnFloater(state, p.x, p.y - 0.8, `+${gain}`, '#ffd27a');
   spawnBurst(state, p.x, p.y - 0.4, '#ffd27a', 12, 2.5, 0.7, 4);
@@ -252,6 +259,7 @@ export function lightBrazier(state, b) {
   const p = state.player;
   b.lit = true;
   const gift = brazierGift(p, b);
+  markGain(p);
   p.wick = Math.min(p.maxWick, p.wick + gift);
   const room = state.floor.rooms[b.room];
   if (room) {
@@ -320,6 +328,7 @@ export function updatePlayer(state, controls, dt) {
   p.invuln = Math.max(0, p.invuln - dt);
   p.hurt = Math.max(0, p.hurt - dt);
   p.lostLife = Math.max(0, (p.lostLife ?? 0) - dt);
+  p.gainLife = Math.max(0, (p.gainLife ?? 0) - dt);
   if (state.over) return;
   p.aim = Math.atan2(controls.aimY - p.y, controls.aimX - p.x);
   p.facing = Math.cos(p.aim) >= 0 ? 1 : -1;

@@ -504,6 +504,38 @@ function drawReach(r, state, camera) {
       ctx.stroke();
     }
   }
+  // Just after a brazier or tallow: the light won back is a gold band from where the ring was out to
+  // where it is now, its chevrons pointing outward.
+  const gained = p.gainLife > 0 && p.gainFrom < p.wick && !(p.lostLife > 0);
+  if (gained) {
+    const was = torchRadius({ ...p, wick: p.gainFrom }) * TILE;
+    const k = Math.min(1, p.gainLife / 0.6);
+    ctx.fillStyle = `rgba(255,196,90,${0.16 * k})`;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.arc(x, y, was, 0, Math.PI * 2, true);
+    ctx.fill();
+    ctx.strokeStyle = `rgba(255,214,140,${0.6 * k})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, was, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(255,214,140,${0.85 * k})`;
+    ctx.lineWidth = 3;
+    for (let n = 0; n < 12; n += 1) {
+      const a = (n / 12) * Math.PI * 2 + 0.26;
+      const mid = (was + radius) / 2;
+      const cx = x + Math.cos(a) * mid;
+      const cy = y + Math.sin(a) * mid;
+      const ox = Math.cos(a) * 7;
+      const oy = Math.sin(a) * 7;
+      ctx.beginPath();
+      ctx.moveTo(cx - ox - oy, cy - oy + ox);
+      ctx.lineTo(cx + ox, cy + oy);
+      ctx.lineTo(cx - ox + oy, cy - oy - ox);
+      ctx.stroke();
+    }
+  }
   ctx.strokeStyle = low ? `rgba(240,110,80,${breathe})` : `rgba(255,190,110,${breathe})`;
   ctx.lineWidth = 3;
   ctx.setLineDash([12, 10]);
@@ -514,7 +546,11 @@ function drawReach(r, state, camera) {
   ctx.setLineDash([]);
   // The label sits on the ring itself, on a small dark tab, at the first spot around it that is on
   // screen and clear of the HUD panels.
-  const label = `wick ${Math.ceil(p.wick)} = light ${torchRadius(p).toFixed(1)} tiles`;
+  // While the ring is moving, the label says where it came from: "wick 26 → 14 = light 5.6 → 4.5 tiles".
+  const from = p.lostLife > 0 && p.lostFrom > p.wick ? p.lostFrom : gained ? p.gainFrom : null;
+  const label = from === null
+    ? `wick ${Math.ceil(p.wick)} = light ${torchRadius(p).toFixed(1)} tiles`
+    : `wick ${Math.ceil(from)} → ${Math.ceil(p.wick)} = light ${torchRadius({ ...p, wick: from }).toFixed(1)} → ${torchRadius(p).toFixed(1)} tiles`;
   ctx.font = 'bold 22px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
