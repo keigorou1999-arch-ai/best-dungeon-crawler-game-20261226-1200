@@ -7,6 +7,8 @@ export const WEAPONS = {
   spear: { name: 'Hook Spear', damage: 8, reach: 2.4, arc: 34, cooldown: 0.36, knock: 0.25, note: 'long, narrow thrust' },
   censer: { name: 'Censer Chain', damage: 6, reach: 1.75, arc: 360, cooldown: 0.62, knock: 0.4, burn: true, note: 'whirls all around, sets alight' },
   cleaver: { name: 'Salt Cleaver', damage: 18, reach: 1.45, arc: 95, cooldown: 0.78, knock: 1.0, note: 'slow, splits crab shells' },
+  maul: { name: 'Pit Maul', damage: 27, reach: 1.5, arc: 80, cooldown: 1.05, knock: 1.7, note: 'very slow, flings foes into walls' },
+  knives: { name: 'Gutting Knives', damage: 5, reach: 1.15, arc: 70, cooldown: 0.19, knock: 0.12, note: 'a flurry of short cuts' },
 };
 
 export const AFFIXES = {
@@ -14,6 +16,8 @@ export const AFFIXES = {
   long: { name: 'Long', note: '+0.5 reach' },
   quick: { name: 'Quick', note: '25% faster' },
   ember: { name: 'Ember', note: 'hits set foes alight' },
+  heavy: { name: 'Heavy', note: 'knocks foes back 70% further' },
+  thirsty: { name: 'Thirsty', note: 'every hit gives back 2 wick' },
 };
 
 export const CHARMS = {
@@ -23,6 +27,10 @@ export const CHARMS = {
   salteye: { name: 'Salt Eye', note: 'your light reaches 1.5 tiles further' },
   hearthstone: { name: 'Hearthstone', note: 'braziers and tallow mend twice as fast' },
   emberring: { name: 'Ember Ring', note: 'every blow sets foes alight' },
+  whetstone: { name: 'Whetstone', note: '+4 damage with any weapon' },
+  bellows: { name: 'Bellows Charm', note: 'you swing 15% faster' },
+  saltcrown: { name: 'Salt Crown', note: 'salt you pick up counts twice' },
+  leechwax: { name: 'Leech Wax', note: 'every kill gives back 5 wick' },
 };
 
 export const CONSUMABLES = {
@@ -51,6 +59,8 @@ export function weaponStats(item) {
   if (item.affix === 'long') stats.reach = base.reach + 0.5;
   if (item.affix === 'quick') stats.cooldown = base.cooldown * 0.75;
   if (item.affix === 'ember') stats.burn = true;
+  if (item.affix === 'heavy') stats.knock = base.knock * 1.7;
+  if (item.affix === 'thirsty') stats.drink = 2;
   return stats;
 }
 
@@ -81,7 +91,7 @@ export function isStackable(item) {
 }
 
 export function rollWeapon(rng, depth) {
-  const bases = depth >= 3 ? ['pick', 'spear', 'censer', 'cleaver'] : depth >= 2 ? ['pick', 'spear', 'censer'] : ['spear', 'censer'];
+  const bases = depth >= 4 ? Object.keys(WEAPONS) : depth >= 3 ? ['pick', 'spear', 'censer', 'cleaver', 'knives'] : depth >= 2 ? ['pick', 'spear', 'censer', 'knives'] : ['spear', 'censer'];
   const affix = rng.chance(0.2 + depth * 0.12) ? rng.pick(Object.keys(AFFIXES)) : null;
   return makeWeapon(rng.pick(bases), affix);
 }

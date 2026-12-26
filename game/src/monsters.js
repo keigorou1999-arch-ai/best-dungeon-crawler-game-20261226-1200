@@ -3,7 +3,7 @@
 //   Brine Crab   - slow and shelled (light blows glance off), winds up and charges in a line.
 //   Saltbound    - a salted miner; raises its pick (you see the arc coming) and strikes there.
 //   The Hush     - lives in the dark: it cannot enter bright light, so a low wick lets it close.
-//   Lamplighter  - the floor-5 keeper: throws fire, drinks lit braziers, calls moths.
+//   Lamplighter  - the floor-8 keeper: throws fire, drinks lit braziers, calls moths.
 import { MAP, T_FLOOR, T_DOOR_OPEN, T_STAIRS } from './config.js';
 import { isSolid, moveBody, angleDiff, distance } from './physics.js';
 import { lineOfSight } from './fov.js';

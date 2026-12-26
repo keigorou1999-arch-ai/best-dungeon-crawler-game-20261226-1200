@@ -3,9 +3,9 @@
 // wick-bearer in a room with the monsters, loot and fire the scene is about. Same seed, same frame.
 //   cover - floor 2, a lit brazier room mid-fight: Saltbound winding up, crab, moth, loot about
 //   hush  - floor 3, a low wick in the dark: the Hush's eyes beyond the light, oil burning, moths
-//   boss  - floor 5, the Lamplighter's well: fire bolts, a raised lantern-pole, burning floor
+//   boss  - floor 8, the Lamplighter's well: fire bolts, a raised lantern-pole, burning floor
 //   loot  - floor 1, a chest just opened, gear spilled on the floor, the bag's tooltip open
-import { MAP } from './config.js';
+import { FLOORS, MAP, depthStep } from './config.js';
 import { walkDistances, tileIndex } from './dungeon.js';
 import { makeMonster } from './monsters.js';
 import { makeCharm, makeStack, makeWeapon } from './items.js';
@@ -74,7 +74,7 @@ function darkSpot(state, a, r) {
 
 function addMonster(state, kind, x, y, extra = {}) {
   const at = near(state, x, y);
-  const m = makeMonster(kind, at.x, at.y, 1 + 0.16 * (state.depth - 1));
+  const m = makeMonster(kind, at.x, at.y, 1 + 0.16 * depthStep(state.depth));
   m.awake = true;
   m.state = 'chase';
   Object.assign(m, extra);
@@ -113,9 +113,12 @@ function stageCover(world) {
   p.x = room.cx + 0.5;
   p.y = room.cy + 0.6;
   p.wick = 38;
+  // The moth's bite a moment ago took 9: the ring has just pulled in from where wick 47 reached.
+  p.lostFrom = 47;
+  p.lostLife = 0.7;
   p.weapon = makeWeapon('pick', 'keen');
   p.charms = [makeCharm('hearthstone'), null];
-  p.bag = [makeStack('tallow', 2), makeStack('oil', 3), makeStack('salt', 27), makeWeapon('spear'), makeCharm('mothwing'), null, null, null];
+  p.bag = [makeStack('tallow', 2), makeStack('oil', 3), makeStack('salt', 27), makeWeapon('knives', 'thirsty'), makeCharm('saltcrown'), makeCharm('leechwax'), null, null];
   state.monsters = [];
   state.items = [];
   const sb = addMonster(state, 'saltbound', p.x + 1.3, p.y - 0.4, { state: 'windup', timer: 0.22, facing: -1 });
@@ -126,7 +129,7 @@ function stageCover(world) {
   addMonster(state, 'moth', p.x + 3.2, p.y + 1.6, { phase: 5 });
   addLoot(state, makeStack('salt', 6), p.x - 2.6, p.y - 0.4);
   addLoot(state, makeStack('tallow', 1), p.x + 2.4, p.y + 1.9);
-  addLoot(state, makeWeapon('censer', 'ember'), p.x - 0.3, p.y + 2.1);
+  addLoot(state, makeWeapon('maul', 'heavy'), p.x - 0.3, p.y + 2.1);
   addLoot(state, makeStack('salt', 4), p.x + 3.4, p.y - 1.6);
   p.aim = Math.atan2(crab.y - p.y, crab.x - p.x);
   p.facing = -1;
@@ -148,8 +151,8 @@ function stageCover(world) {
 function stageHush(world) {
   const state = world.state;
   world.enterFloor(3);
-  state.kills = 31;
-  state.doorsOpened = 17;
+  state.kills = 27;
+  state.doorsOpened = 15;
   const { room, d } = brazierRoom(state, 2);
   exploreFrom(state, d + 14);
   const p = state.player;
@@ -189,9 +192,9 @@ function stageHush(world) {
 
 function stageBoss(world) {
   const state = world.state;
-  world.enterFloor(5);
-  state.kills = 58;
-  state.doorsOpened = 33;
+  world.enterFloor(FLOORS.length);
+  state.kills = 104;
+  state.doorsOpened = 61;
   const floor = state.floor;
   const room = floor.exit;
   const dist = walkDistances(floor.tiles, floor.start.cx, floor.start.cy);
@@ -205,7 +208,7 @@ function stageBoss(world) {
   p.weapon = makeWeapon('cleaver', 'ember');
   p.charms = [makeCharm('glasswick'), makeCharm('mothwing')];
   p.maxWick = 145;
-  p.bag = [makeStack('tallow', 3), makeStack('oil', 2), makeStack('salt', 9), makeWeapon('censer', 'quick'), makeCharm('salteye'), makeWeapon('spear', 'keen'), null, null];
+  p.bag = [makeStack('tallow', 3), makeStack('oil', 2), makeStack('salt', 9), makeWeapon('censer', 'quick'), makeCharm('salteye'), makeWeapon('spear', 'keen'), makeCharm('whetstone'), makeWeapon('maul', 'thirsty')];
   state.monsters = [];
   state.items = [];
   const boss = addMonster(state, 'lamplighter', p.x + 2.6, p.y - 1.6, { state: 'chase', facing: -1 });
@@ -227,7 +230,7 @@ function stageBoss(world) {
   spawnFloater(state, boss.x, boss.y - 1.3, '24', '#ffd27a', true);
   spawnBurst(state, boss.x, boss.y - 0.4, '#ffb35c', 14, 3, 0.6, 5);
   state.impacts.push({ x: boss.x - 0.45, y: boss.y - 0.6, angle: p.aim + 0.6, life: 0.1 });
-  log(state, 'Floor 5: The Lamplighter\'s Well.', '#ffd27a');
+  log(state, `Floor ${FLOORS.length}: The Lamplighter's Well.`, '#ffd27a');
   log(state, '"Who carries a light into my well?"', '#ffd27a');
   log(state, 'The Lamplighter drinks a brazier dry.', '#ffb35c');
   log(state, 'Your Ember Salt Cleaver sets its robes alight.', '#efe6d2');

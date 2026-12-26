@@ -1,6 +1,6 @@
 // The run: the state of one descent through the Saltwell and the fixed step that advances it —
 // the player, every monster, thrown oil and fire bolts, burning floor, particles and the light.
-import { FLOORS } from './config.js';
+import { FLOORS, depthStep } from './config.js';
 import { createRng } from './rng.js';
 import { buildFloor } from './populate.js';
 import { isSolid, tileAt } from './physics.js';
@@ -17,7 +17,7 @@ export function createWorld(seed) {
     const rng = createRng(state.seed * 31 + depth * 977);
     const { floor, monsters, items } = buildFloor(rng, depth);
     state.depth = depth;
-    state.floorDef = { ...FLOORS[depth - 1], harm: 1 + 0.12 * (depth - 1) };
+    state.floorDef = { ...FLOORS[depth - 1], harm: 1 + 0.12 * depthStep(depth) };
     state.floor = floor;
     state.monsters = monsters;
     state.items = items;

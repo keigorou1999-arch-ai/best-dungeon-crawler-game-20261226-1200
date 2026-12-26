@@ -1,6 +1,6 @@
 // Builds a playable floor from a dug one: who lives in which room (more and tougher the deeper you
 // go), salt and supplies left lying about, a piece of gear on the floor, and the floor's own light.
-import { FLOORS, MAP, T_LAMP, T_STAIRS } from './config.js';
+import { FLOORS, MAP, T_LAMP, T_STAIRS, depthStep } from './config.js';
 import { digFloor, freeSpotIn, tileIndex } from './dungeon.js';
 import { createLightGrid } from './lighting.js';
 import { makeMonster } from './monsters.js';
@@ -21,7 +21,7 @@ export function buildFloor(rng, depth) {
   if (dug.tiles[tileIndex(dug.exit.cx, dug.exit.cy)] === T_STAIRS) floor.stairs = { x: dug.exit.cx, y: dug.exit.cy };
   if (dug.tiles[tileIndex(dug.exit.cx, dug.exit.cy)] === T_LAMP) floor.lamp = { x: dug.exit.cx, y: dug.exit.cy, lit: false };
 
-  const toughness = 1 + 0.16 * (depth - 1);
+  const toughness = 1 + 0.16 * depthStep(depth);
   const monsters = [];
   const items = [];
   const others = dug.rooms.filter((r) => r !== dug.start);

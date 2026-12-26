@@ -7,7 +7,7 @@
 **WICK** is a top-down dungeon crawler where every hit shrinks your torchlight: your health is how
 far you can see. Your health is the wick of the torch you carry: every blow shortens it and the
 circle you can see by shrinks with it (a dashed ring on the floor marks its edge, with the wick it
-stands for). Five
+stands for; just after a blow, a red band shows the light you lost). Eight
 floors down the Saltwell, an old salt mine, you light the cold brazier in each room to win the
 room back, throw oil at what fears fire, and change weapons and charms to suit the floor.
 
@@ -21,14 +21,18 @@ room back, throw oil at what fears fire, and change weapons and charms to suit t
 - **A reason to open the next door.** Each room has a cold brazier: lighting it gives +22 wick,
   mends you while you stand by it, and puts the room on the map. Chests, a salt shrine
   (20 salt for +10 most wick) and the stairs down wait behind the doors.
+- **Eight floors:** the Upper Drifts, the Brine Galleries, the Hush Seam, the Drowned Stope, the
+  Tallow Chapel, the Ember Vein, the Pale Cistern and the Lamplighter's Well, each with its own
+  stone, dwellers and burn rate.
 - **Five dwellers:** the Tallow Moth (drinks your flame, flies into fire), the Brine Crab
   (shelled, charges in a line), the Saltbound (raises its pick; a red arc shows where it lands),
   the Hush (can only walk in the dark: a long wick keeps it off), and the Lamplighter, keeper of
-  floor 5, who throws fire and drinks your braziers dry.
+  floor 8, who throws fire and drinks your braziers dry.
 - **Gear that changes the fight:** Rusted Pick (wide), Hook Spear (long, narrow), Censer Chain
-  (all around, sets alight), Salt Cleaver (slow, splits shells), each maybe Keen, Long, Quick or
-  Ember; six charms such as the Salt Eye (+1.5 light) and the Hearthstone (braziers mend twice
-  as fast).
+  (all around, sets alight), Salt Cleaver (slow, splits shells), Pit Maul (very slow, flings foes), Gutting Knives (a
+  flurry), each plain or Keen, Long, Quick, Ember, Heavy or Thirsty (hits give wick back):
+  6 x 7 = 42 weapons. Ten charms such as the Salt Eye (+1.5 light), the Hearthstone (braziers
+  mend twice as fast), the Leech Wax (+5 wick a kill) and the Salt Crown (salt counts twice).
 
 Controls: WASD or arrows move · mouse aims · left click or Space strikes · right click throws oil ·
 E uses (take gear, open chests, light braziers, stairs) · Q eats tallow · 1-8 or click uses a bag

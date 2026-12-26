@@ -2,7 +2,7 @@
 // a few loops, walls around everything dug, doors where a corridor meets a room, then the
 // features each room holds (a cold brazier, the stairs, a salt shrine, chests, glowing crystals).
 import {
-  MAP, T_BRAZIER, T_DOOR, T_FLOOR, T_LAMP, T_SHRINE, T_STAIRS, T_VOID, T_WALL,
+  FLOORS, MAP, T_BRAZIER, T_DOOR, T_FLOOR, T_LAMP, T_SHRINE, T_STAIRS, T_VOID, T_WALL,
 } from './config.js';
 import { hash2 } from './rng.js';
 
@@ -17,7 +17,7 @@ export function inBounds(x, y) {
 function placeRooms(rng, count, depth) {
   const rooms = [];
   for (let tries = 0; tries < 600 && rooms.length < count; tries += 1) {
-    const big = depth === 5 && rooms.length === 0;
+    const big = depth === FLOORS.length && rooms.length === 0;
     const w = big ? 13 : rng.int(6, 11);
     const h = big ? 11 : rng.int(5, 8);
     const x = rng.int(2, MAP.width - w - 3);
@@ -169,7 +169,7 @@ function freeSpot(tiles, rng, room, taken) {
 }
 
 /**
- * Dig floor `depth` (1 to 5). Returns the map and its features; who lives there and what lies on
+ * Dig floor `depth` (1 to 8). Returns the map and its features; who lives there and what lies on
  * the floor is put down afterwards (populate.js).
  */
 export function digFloor(rng, depth, roomCount) {
@@ -193,7 +193,7 @@ export function digFloor(rng, depth, roomCount) {
   for (const room of rooms) {
     if (dist[tileIndex(room.cx, room.cy)] > dist[tileIndex(far.cx, far.cy)]) far = room;
   }
-  if (depth === 5) {
+  if (depth === FLOORS.length) {
     far = rooms[0];
     far.kind = 'lamp';
     tiles[tileIndex(far.cx, far.cy)] = T_LAMP;

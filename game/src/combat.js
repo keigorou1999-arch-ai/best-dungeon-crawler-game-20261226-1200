@@ -16,6 +16,9 @@ export function hurtPlayer(state, amount, source) {
   let dmg = amount;
   if (source === 'moth' && p.charms.some((c) => c && c.base === 'mothwing')) dmg *= 0.5;
   dmg = Math.round(dmg * state.floorDef.harm);
+  // Remember how far the light reached before the blow, so the lost ring of light can be shown.
+  p.lostFrom = Math.max(p.lostLife > 0 ? p.lostFrom : 0, p.wick);
+  p.lostLife = 0.9;
   p.wick = Math.max(0, p.wick - dmg);
   p.invuln = 0.5;
   p.hurt = 0.25;
@@ -49,6 +52,12 @@ export function killMonster(state, m) {
   spawnBurst(state, m.x, m.y, def.blood, 18, 5, 0.7, 5, 6);
   spawnBurst(state, m.x, m.y, '#e8e2d0', 8, 3, 0.6, 3);
   dropItems(state, m.x, m.y, rollDrop(state.loot, m.kind, state.depth));
+  const p = state.player;
+  if (p.charms.some((c) => c && c.base === 'leechwax') && p.wick < p.maxWick) {
+    const back = Math.min(5, p.maxWick - p.wick);
+    p.wick += back;
+    spawnFloater(state, p.x - 0.4, p.y - 0.9, `+${back} wick`, '#ffd27a');
+  }
   state.sounds.push(m.kind === 'lamplighter' ? 'bossdown' : 'kill');
   if (m.kind === 'lamplighter') {
     state.bossDown = true;

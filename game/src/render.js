@@ -463,6 +463,36 @@ function drawReach(r, state, camera) {
   const low = p.wick / p.maxWick < 0.3;
   const breathe = 0.72 + 0.1 * Math.sin(state.time * 3);
   ctx.save();
+  // Just after a blow: the light you lost is a red band from where the ring was to where it is now.
+  if (p.lostLife > 0 && p.lostFrom > p.wick) {
+    const was = torchRadius({ ...p, wick: p.lostFrom }) * TILE;
+    const k = Math.min(1, p.lostLife / 0.6);
+    ctx.fillStyle = `rgba(200,60,36,${0.2 * k})`;
+    ctx.beginPath();
+    ctx.arc(x, y, was, 0, Math.PI * 2);
+    ctx.arc(x, y, radius, 0, Math.PI * 2, true);
+    ctx.fill();
+    ctx.strokeStyle = `rgba(230,90,60,${0.75 * k})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, was, 0, Math.PI * 2);
+    ctx.stroke();
+    // Small inward chevrons on the band: the light is pulling in.
+    ctx.lineWidth = 3;
+    for (let n = 0; n < 12; n += 1) {
+      const a = (n / 12) * Math.PI * 2 + 0.26;
+      const mid = (was + radius) / 2;
+      const cx = x + Math.cos(a) * mid;
+      const cy = y + Math.sin(a) * mid;
+      const ix = -Math.cos(a) * 7;
+      const iy = -Math.sin(a) * 7;
+      ctx.beginPath();
+      ctx.moveTo(cx - ix - iy, cy - iy + ix);
+      ctx.lineTo(cx + ix, cy + iy);
+      ctx.lineTo(cx - ix + iy, cy - iy - ix);
+      ctx.stroke();
+    }
+  }
   ctx.strokeStyle = low ? `rgba(240,110,80,${breathe})` : `rgba(255,190,110,${breathe})`;
   ctx.lineWidth = 3;
   ctx.setLineDash([12, 10]);

@@ -107,6 +107,8 @@ export function startSwing(state) {
   const p = state.player;
   if (p.cooldown > 0 || state.over) return;
   const stats = weaponStats(p.weapon);
+  if (hasCharm(p, 'whetstone')) stats.damage += 4;
+  if (hasCharm(p, 'bellows')) stats.cooldown *= 0.85;
   p.cooldown = stats.cooldown;
   p.swing = { t: 0, dur: 0.2, angle: p.aim, stats, done: false };
   state.sounds.push('swing');
@@ -127,6 +129,11 @@ function resolveSwing(state) {
     const burn = stats.burn || hasCharm(p, 'emberring');
     hurtMonster(state, m, stats.damage, Math.cos(a) * stats.knock, Math.sin(a) * stats.knock, burn);
     hits += 1;
+  }
+  if (hits > 0 && stats.drink) {
+    const back = Math.min(stats.drink * hits, p.maxWick - p.wick);
+    p.wick += back;
+    if (back > 0) spawnFloater(state, p.x + 0.4, p.y - 0.9, `+${back} wick`, '#ffd27a');
   }
   if (hits > 0) {
     state.hitstop = 0.05;
@@ -288,6 +295,10 @@ function gatherUnderfoot(state) {
   for (let i = state.items.length - 1; i >= 0; i -= 1) {
     const ground = state.items[i];
     if (!isStackable(ground.item) || distance(p, ground) > 0.6) continue;
+    if (ground.item.kind === 'salt' && hasCharm(p, 'saltcrown') && !ground.crowned) {
+      ground.item = makeStack('salt', ground.item.count * 2);
+      ground.crowned = true;
+    }
     if (!addToBag(p, ground.item)) continue;
     state.items.splice(i, 1);
     if (ground.item.kind === 'salt') state.saltFound += ground.item.count;
@@ -302,6 +313,7 @@ export function updatePlayer(state, controls, dt) {
   p.throwCd = Math.max(0, p.throwCd - dt);
   p.invuln = Math.max(0, p.invuln - dt);
   p.hurt = Math.max(0, p.hurt - dt);
+  p.lostLife = Math.max(0, (p.lostLife ?? 0) - dt);
   if (state.over) return;
   p.aim = Math.atan2(controls.aimY - p.y, controls.aimX - p.x);
   p.facing = Math.cos(p.aim) >= 0 ? 1 : -1;

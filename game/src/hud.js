@@ -132,7 +132,7 @@ function drawTooltip(ctx, state, hover, mouse) {
 
 function drawHeader(ctx, state) {
   const def = FLOORS[state.depth - 1];
-  text(ctx, `FLOOR ${state.depth} OF 5`, 26, 40, { size: 15, color: PALETTE.brass, weight: 'bold' });
+  text(ctx, `FLOOR ${state.depth} OF ${FLOORS.length}`, 26, 40, { size: 15, color: PALETTE.brass, weight: 'bold' });
   text(ctx, def.name, 26, 72, { size: 30, weight: 'bold' });
   const salt = state.player.bag.reduce((n, s) => n + (s && s.kind === 'salt' ? s.count : 0), 0);
   text(ctx, `Salt ${salt}  ·  Slain ${state.kills}  ·  Doors opened ${state.doorsOpened}`, 26, 98, { size: 15, color: PALETTE.inkMuted });
