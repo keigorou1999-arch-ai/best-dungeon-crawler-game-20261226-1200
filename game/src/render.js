@@ -1,0 +1,463 @@
+// Paints the dungeon from above: remembered and lit tiles, props, loot on the floor, monsters and
+// the wick-bearer sorted by depth, then the light layer that multiplies it all, then what glows
+// through the dark (flames, the Hush's eyes, swing arcs, the red arcs of blows about to land).
+import { MAP, PIXEL, TILE, VIEW, T_BRAZIER, T_DOOR, T_DOOR_OPEN, T_LAMP, T_SHRINE, T_STAIRS, T_WALL, T_VOID } from './config.js';
+import { hash2 } from './rng.js';
+import { bakeTiles } from './tiles.js';
+import { bakeSprites, itemSprite } from './sprites.js';
+import { createLightLayer, drawLightLayer, isVisible, torchRadius } from './lighting.js';
+import { MONSTERS } from './monsters.js';
+import { drawFloaters, drawParticles } from './particles.js';
+
+export function createRenderer(canvas) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = VIEW.width;
+  canvas.height = VIEW.height;
+  const tiles = bakeTiles();
+  const sprites = bakeSprites();
+  const layer = createLightLayer();
+  return { canvas, ctx, tiles, sprites, layer, crystalFloor: null, crystalSet: null };
+}
+
+export function cameraFor(state) {
+  const p = state.player;
+  const vw = VIEW.width / TILE;
+  const vh = VIEW.height / TILE;
+  let x = Math.max(-1, Math.min(MAP.width - vw + 1, p.x - vw / 2));
+  let y = Math.max(-1, Math.min(MAP.height - vh + 1, p.y - vh / 2 + 0.6));
+  if (state.shake > 0) {
+    const s = state.shake * 0.35;
+    x += Math.sin(state.time * 91) * s;
+    y += Math.cos(state.time * 77) * s;
+  }
+  return { x, y };
+}
+
+/** Scale of the hand-placed offsets below, which were set for 48-pixel tiles. */
+const K = TILE / 48;
+
+function screenX(camera, x) {
+  return Math.round((x - camera.x) * TILE);
+}
+
+function screenY(camera, y) {
+  return Math.round((y - camera.y) * TILE);
+}
+
+function isWallish(tile) {
+  return tile === T_WALL || tile === T_VOID;
+}
+
+function drawTiles(r, state, camera) {
+  const { ctx, tiles } = r;
+  const floor = state.floor;
+  if (r.crystalFloor !== floor) {
+    r.crystalFloor = floor;
+    r.crystalSet = new Set(floor.crystals.map((c) => c.y * MAP.width + c.x));
+  }
+  const x0 = Math.max(0, Math.floor(camera.x));
+  const y0 = Math.max(0, Math.floor(camera.y));
+  const x1 = Math.min(MAP.width - 1, Math.ceil(camera.x + VIEW.width / TILE));
+  const y1 = Math.min(MAP.height - 1, Math.ceil(camera.y + VIEW.height / TILE));
+  for (let y = y0; y <= y1; y += 1) {
+    for (let x = x0; x <= x1; x += 1) {
+      const i = y * MAP.width + x;
+      if (!floor.explored[i]) continue;
+      const tile = floor.tiles[i];
+      const sx = screenX(camera, x);
+      const sy = screenY(camera, y);
+      const v = Math.floor(hash2(x, y) * 8);
+      if (tile === T_WALL) {
+        const below = y + 1 < MAP.height ? floor.tiles[i + MAP.width] : T_VOID;
+        if (!isWallish(below)) ctx.drawImage(r.crystalSet.has(i) ? tiles.crystal[v % 2] : tiles.faces[v], sx, sy);
+        else ctx.drawImage(tiles.tops[v], sx, sy);
+        continue;
+      }
+      if (tile === T_VOID) continue;
+      ctx.drawImage(tiles.floors[v], sx, sy);
+      if (tile === T_DOOR) ctx.drawImage(tiles.door, sx, sy);
+      else if (tile === T_DOOR_OPEN) ctx.drawImage(tiles.doorOpen, sx, sy);
+      else if (tile === T_STAIRS) ctx.drawImage(tiles.stairs, sx, sy);
+      else if (tile === T_SHRINE) ctx.drawImage(r.sprites.shrine, sx, sy - 6);
+      else if (tile === T_BRAZIER) ctx.drawImage(r.sprites.brazier, sx, sy - 4);
+      else if (tile === T_LAMP) drawGreatLamp(ctx, sx, sy, floor.lamp && floor.lamp.lit);
+      // A shadow line where a floor tile meets the wall face above it.
+      if (y > 0 && isWallish(floor.tiles[i - MAP.width])) {
+        ctx.fillStyle = 'rgba(10,8,6,0.45)';
+        ctx.fillRect(sx, sy, TILE, PIXEL * 2);
+      }
+    }
+  }
+}
+
+function drawGreatLamp(ctx, sx, sy, lit) {
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.scale(K, K);
+  sx = 0;
+  sy = 0;
+  ctx.fillStyle = '#15110e';
+  ctx.fillRect(sx + 4, sy + 30, 40, 14);
+  ctx.fillStyle = '#50545a';
+  ctx.fillRect(sx + 8, sy + 24, 32, 10);
+  ctx.fillStyle = '#8c9096';
+  ctx.fillRect(sx + 8, sy + 24, 32, 3);
+  ctx.fillStyle = '#c99a3e';
+  ctx.fillRect(sx + 20, sy + 34, 8, 8);
+  if (!lit) {
+    ctx.fillStyle = '#2b2622';
+    ctx.fillRect(sx + 12, sy + 20, 24, 5);
+  }
+  ctx.restore();
+}
+
+function drawShadow(ctx, x, y, w) {
+  ctx.fillStyle = 'rgba(8,6,4,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(x, y, w, w * 0.38, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawSprite(ctx, img, x, y, flip, bob = 0) {
+  const w = img.width;
+  const h = img.height;
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y + bob));
+  if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(img, -w / 2, -h + PIXEL);
+  ctx.restore();
+}
+
+function drawItems(r, state, camera) {
+  const { ctx, sprites } = r;
+  for (const chest of state.floor.chests) {
+    if (!state.floor.explored[Math.floor(chest.y) * MAP.width + Math.floor(chest.x)]) continue;
+    const x = screenX(camera, chest.x);
+    const y = screenY(camera, chest.y);
+    drawShadow(ctx, x, y + 14 * K, 20 * K);
+    drawSprite(ctx, sprites[chest.open ? 'chestOpen' : 'chest'], x, y + 18 * K, false);
+  }
+  for (const ground of state.items) {
+    if (!isVisible(state.floor, ground.x, ground.y)) continue;
+    const x = screenX(camera, ground.x);
+    const y = screenY(camera, ground.y);
+    const gear = ground.item.kind === 'weapon' || ground.item.kind === 'charm';
+    const bob = gear ? Math.sin(state.time * 3 + ground.bob) * 3 - 4 : 0;
+    drawShadow(ctx, x, y + 12 * K, (gear ? 16 : 13) * K);
+    drawSprite(ctx, sprites[itemSprite(ground.item)], x, y + 16 * K, false, bob);
+  }
+}
+
+function drawMonster(r, state, m, camera) {
+  const { ctx, sprites } = r;
+  const def = MONSTERS[m.kind];
+  const x = screenX(camera, m.x);
+  const y = screenY(camera, m.y);
+  const big = m.kind === 'lamplighter';
+  drawShadow(ctx, x, y + (big ? 20 : 12) * K, (big ? 40 : 18) * K);
+  let bob = 0;
+  if (m.kind === 'moth') bob = Math.sin(state.time * 18 + m.phase) * 4 - 10;
+  else if (m.kind === 'hush') bob = Math.sin(state.time * 3 + m.phase) * 3 - 4;
+  else bob = Math.abs(Math.sin(state.time * 8 + m.phase)) * -2;
+  let ox = 0;
+  if ((m.state === 'windup') && m.kind === 'crab') ox = Math.sin(state.time * 70) * 3;
+  const img = m.flash > 0 ? sprites[`${def.sprite}:flash`] : sprites[def.sprite];
+  if (m.kind === 'moth') {
+    // Wings beat by squashing the sprite sideways.
+    const squash = 0.6 + Math.abs(Math.sin(state.time * 22 + m.phase)) * 0.4;
+    ctx.save();
+    ctx.translate(x, y + bob + 12 * K);
+    ctx.scale(squash, 1);
+    ctx.drawImage(img, -img.width / 2, -img.height + PIXEL);
+    ctx.restore();
+  } else {
+    drawSprite(ctx, img, x + ox, y + (big ? 26 : 14) * K, m.facing < 0, bob);
+  }
+  if (m.burn > 0) {
+    // Small tongues of flame licking up the burning body.
+    for (let n = 0; n < 3; n += 1) {
+      const fx = x + (n - 1) * 10 * K * (big ? 2 : 1);
+      const fy = y + (big ? -10 : 4) * K - Math.abs(Math.sin(state.time * 9 + n * 2)) * 8;
+      ctx.fillStyle = n === 1 ? '#ffd27a' : '#ff7a3a';
+      ctx.fillRect(fx - 3, fy - 8, 6, 10);
+    }
+  }
+}
+
+function drawPlayer(r, state, camera) {
+  const { ctx, sprites } = r;
+  const p = state.player;
+  const x = screenX(camera, p.x);
+  const y = screenY(camera, p.y);
+  drawShadow(ctx, x, y + 12 * K, 17 * K);
+  const bob = p.walk > 0 ? -Math.abs(Math.sin(p.walk * 11)) * 4 : 0;
+  const flash = p.hurt > 0 && Math.floor(p.hurt * 30) % 2 === 0;
+  drawSprite(ctx, flash ? sprites['player:flash'] : sprites.player, x, y + 16 * K, p.facing < 0, bob);
+}
+
+/** A flame of stacked pixel blocks, flickering; `size` 1 is a torch. */
+function drawFlame(ctx, x, y, size, time, seed) {
+  const s = PIXEL * size;
+  const f = Math.sin(time * 13 + seed) * 0.5 + 0.5;
+  const g = Math.sin(time * 9.3 + seed * 1.7) * 0.5 + 0.5;
+  ctx.fillStyle = '#ff7a3a';
+  ctx.fillRect(x - s * 1.5, y - s * 2, s * 3, s * 2);
+  ctx.fillRect(x - s * (0.5 + g), y - s * (3 + f), s * 2, s);
+  ctx.fillStyle = '#ffb35c';
+  ctx.fillRect(x - s, y - s * 2.5, s * 2, s * 2);
+  ctx.fillRect(x - s * 0.5, y - s * (3 + f * 0.6), s, s);
+  ctx.fillStyle = '#fff1c2';
+  ctx.fillRect(x - s * 0.5, y - s * 1.8, s, s * 1.2);
+}
+
+function glow(ctx, x, y, radius, color, alpha) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  g.addColorStop(0, color);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = g;
+  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  ctx.globalAlpha = 1;
+}
+
+function drawGlows(r, state, camera) {
+  const { ctx } = r;
+  const floor = state.floor;
+  const t = state.time;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const b of floor.braziers) {
+    if (!b.lit || !floor.explored[b.y * MAP.width + b.x]) continue;
+    glow(ctx, screenX(camera, b.x + 0.5), screenY(camera, b.y + 0.2), TILE * 1.6, '#ff9a4a', 0.35);
+  }
+  for (const fire of state.fires) glow(ctx, screenX(camera, fire.x + 0.5), screenY(camera, fire.y + 0.5), TILE * 1.1, '#ff7a3a', 0.4);
+  for (const c of floor.crystals) {
+    if (floor.explored[c.y * MAP.width + c.x]) glow(ctx, screenX(camera, c.x + 0.5), screenY(camera, c.y + 0.55), TILE * 0.8, '#7fd6e0', 0.22);
+  }
+  const p = state.player;
+  if (!state.over) {
+    const side = p.facing;
+    glow(ctx, screenX(camera, p.x) + side * 22, screenY(camera, p.y) - 28, TILE * 1.3, '#ffb35c', 0.28 + 0.04 * Math.sin(t * 12));
+  }
+  for (const shot of state.projectiles) {
+    if (shot.kind === 'bolt') glow(ctx, screenX(camera, shot.x), screenY(camera, shot.y), TILE * 0.9, '#ffb35c', 0.8);
+  }
+  if (floor.lamp && floor.lamp.lit) glow(ctx, screenX(camera, floor.lamp.x + 0.5), screenY(camera, floor.lamp.y), TILE * 3, '#ffd27a', 0.5);
+  ctx.restore();
+
+  // Flames themselves, drawn bright over the light layer.
+  for (const b of floor.braziers) {
+    if (!b.lit || !floor.explored[b.y * MAP.width + b.x]) continue;
+    drawFlame(ctx, screenX(camera, b.x + 0.5), screenY(camera, b.y + 0.55), 1.2, t, b.flicker);
+  }
+  for (const fire of state.fires) {
+    const k = Math.min(1, fire.life / 1.5);
+    drawFlame(ctx, screenX(camera, fire.x + 0.5), screenY(camera, fire.y + 0.85), 0.8 + 0.5 * k, t, fire.x * 3 + fire.y);
+  }
+  if (floor.lamp && floor.lamp.lit) drawFlame(ctx, screenX(camera, floor.lamp.x + 0.5), screenY(camera, floor.lamp.y + 0.45), 2, t, 4);
+  if (!state.over) {
+    const bob = p.walk > 0 ? -Math.abs(Math.sin(p.walk * 11)) * 4 : 0;
+    drawFlame(ctx, screenX(camera, p.x) + p.facing * 23, screenY(camera, p.y) - 19 + bob, 0.55 + 0.35 * (p.wick / p.maxWick), t, 1);
+  }
+  for (const m of state.monsters) {
+    if (m.kind === 'lamplighter') drawFlame(ctx, screenX(camera, m.x) + (m.facing < 0 ? -35 : 35), screenY(camera, m.y) - 50, 1.2, t, 7);
+  }
+}
+
+/** The Hush shows only its eyes in the dark, two violet points that move when it moves. */
+function drawEyes(r, state, camera) {
+  const { ctx } = r;
+  const p = state.player;
+  for (const m of state.monsters) {
+    if (m.kind !== 'hush') continue;
+    const d = Math.hypot(m.x - p.x, m.y - p.y);
+    if (d > 10 || isVisible(state.floor, m.x, m.y)) continue;
+    const i = Math.floor(m.y) * MAP.width + Math.floor(m.x);
+    if (!state.floor.light.sight[i]) continue;
+    const x = screenX(camera, m.x);
+    const y = screenY(camera, m.y) - 22 * K + Math.sin(state.time * 3 + m.phase) * 3;
+    const blink = Math.sin(state.time * 0.9 + m.phase) > 0.96 ? 0.2 : 1;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    glow(ctx, x, y + 3, 26, '#6d62c8', 0.5 * blink);
+    ctx.restore();
+    ctx.fillStyle = `rgba(222,216,255,${0.95 * blink})`;
+    ctx.fillRect(x - 13, y, 9, 5);
+    ctx.fillRect(x + 4, y, 9, 5);
+    ctx.fillStyle = `rgba(255,255,255,${blink})`;
+    ctx.fillRect(x - 10, y + 1, 3, 3);
+    ctx.fillRect(x + 7, y + 1, 3, 3);
+  }
+}
+
+function drawSwing(r, state, camera) {
+  const { ctx } = r;
+  const p = state.player;
+  if (!p.swing) return;
+  const { stats, angle, t, dur } = p.swing;
+  const k = t / dur;
+  const x = screenX(camera, p.x);
+  const y = screenY(camera, p.y) - 8;
+  const reach = stats.reach * TILE;
+  const half = stats.arc >= 360 ? Math.PI : (stats.arc / 2) * (Math.PI / 180);
+  ctx.save();
+  ctx.globalAlpha = 0.85 * (1 - k * 0.7);
+  ctx.strokeStyle = '#fff1c2';
+  ctx.lineCap = 'butt';
+  if (stats.arc <= 40) {
+    // A thrust: a bright line out to the spear's reach.
+    const len = reach * (0.5 + 0.5 * Math.min(1, k * 3));
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(angle) * 18, y + Math.sin(angle) * 18);
+    ctx.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+    ctx.stroke();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#ffb35c';
+    ctx.stroke();
+    const tx = x + Math.cos(angle) * len;
+    const ty = y + Math.sin(angle) * len;
+    ctx.fillStyle = '#fff6e6';
+    ctx.beginPath();
+    ctx.moveTo(tx + Math.cos(angle) * 16, ty + Math.sin(angle) * 16);
+    ctx.lineTo(tx + Math.cos(angle + 2.4) * 10, ty + Math.sin(angle + 2.4) * 10);
+    ctx.lineTo(tx + Math.cos(angle - 2.4) * 10, ty + Math.sin(angle - 2.4) * 10);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    const sweep = Math.min(1, k * 2.2);
+    const start = angle - half;
+    const end = angle - half + half * 2 * sweep;
+    for (let band = 0; band < 3; band += 1) {
+      ctx.lineWidth = 10 - band * 3;
+      ctx.strokeStyle = ['#ffb35c', '#ffd27a', '#fff6e6'][band];
+      ctx.beginPath();
+      ctx.arc(x, y, reach * (0.72 + band * 0.12), start, end);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawTelegraphs(r, state, camera) {
+  const { ctx } = r;
+  for (const m of state.monsters) {
+    if (!isVisible(state.floor, m.x, m.y)) continue;
+    const x = screenX(camera, m.x);
+    const y = screenY(camera, m.y);
+    if (m.state === 'windup' && (m.kind === 'saltbound' || m.kind === 'lamplighter')) {
+      const reach = (m.kind === 'lamplighter' ? 2.2 : 1.75) * TILE;
+      const half = m.kind === 'lamplighter' ? 1.1 : 0.95;
+      const total = m.kind === 'lamplighter' ? 0.7 : 0.55;
+      const fill = 1 - m.timer / total;
+      ctx.strokeStyle = 'rgba(235,96,64,0.85)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y, reach, m.aim - half, m.aim + half);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(230,90,60,0.28)';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.arc(x, y, reach * fill, m.aim - half, m.aim + half);
+      ctx.closePath();
+      ctx.fill();
+    } else if (m.state === 'windup' && m.kind === 'crab') {
+      ctx.strokeStyle = 'rgba(230,90,60,0.7)';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(m.aim) * TILE * 4, y + Math.sin(m.aim) * TILE * 4);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (m.strike > 0) {
+      const reach = (m.kind === 'lamplighter' ? 2.2 : 1.75) * TILE;
+      ctx.strokeStyle = 'rgba(255,240,220,0.8)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(x, y, reach * 0.8, m.aim - 0.9, m.aim + 0.9);
+      ctx.stroke();
+    }
+    if (m.hp < m.maxHp && m.kind !== 'lamplighter') {
+      const w = 34;
+      ctx.fillStyle = '#15110e';
+      ctx.fillRect(x - w / 2 - 2, y - 52, w + 4, 8);
+      ctx.fillStyle = '#d2533a';
+      ctx.fillRect(x - w / 2, y - 50, Math.max(0, w * (m.hp / m.maxHp)), 4);
+    }
+  }
+}
+
+function drawProjectiles(r, state, camera) {
+  const { ctx, sprites } = r;
+  for (const shot of state.projectiles) {
+    if (shot.kind !== 'oil') continue;
+    const x = screenX(camera, shot.x);
+    const y = screenY(camera, shot.y);
+    drawShadow(ctx, x, y + 8, 10);
+    ctx.save();
+    ctx.translate(x, y - (shot.z ?? 0) * TILE);
+    ctx.rotate(shot.t * 14);
+    ctx.drawImage(sprites['oil:icon'], -18, -18);
+    ctx.restore();
+  }
+  for (const shot of state.projectiles) {
+    if (shot.kind !== 'bolt') continue;
+    const x = screenX(camera, shot.x);
+    const y = screenY(camera, shot.y);
+    ctx.fillStyle = '#fff1c2';
+    ctx.fillRect(x - 6, y - 6, 12, 12);
+    ctx.fillStyle = '#ff8a3d';
+    ctx.fillRect(x - 10, y - 3, 4, 6);
+  }
+}
+
+function drawScorch(r, state, camera) {
+  const { ctx } = r;
+  for (const fire of state.fires) {
+    ctx.fillStyle = 'rgba(20,10,4,0.45)';
+    ctx.fillRect(screenX(camera, fire.x) + 4, screenY(camera, fire.y) + 4, TILE - 8, TILE - 8);
+  }
+}
+
+function drawVignette(ctx, state) {
+  const p = state.player;
+  const share = p.wick / p.maxWick;
+  const g = ctx.createRadialGradient(VIEW.width / 2, VIEW.height / 2, VIEW.height * 0.35, VIEW.width / 2, VIEW.height / 2, VIEW.height * 0.85);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(1, `rgba(4,3,2,${0.55 + (1 - share) * 0.3})`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+  if (p.hurt > 0) {
+    ctx.fillStyle = `rgba(160,40,20,${p.hurt * 0.6})`;
+    ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+  }
+}
+
+/** Paint the whole map view for this frame; returns the camera so the HUD can place prompts. */
+export function drawWorld(r, state) {
+  const { ctx } = r;
+  const camera = cameraFor(state);
+  ctx.fillStyle = '#050405';
+  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+  drawTiles(r, state, camera);
+  drawScorch(r, state, camera);
+  drawItems(r, state, camera);
+  const actors = state.monsters.filter((m) => isVisible(state.floor, m.x, m.y)).map((m) => ({ y: m.y, draw: () => drawMonster(r, state, m, camera) }));
+  if (!state.over) actors.push({ y: state.player.y, draw: () => drawPlayer(r, state, camera) });
+  actors.sort((a, b) => a.y - b.y);
+  for (const actor of actors) actor.draw();
+  drawLightLayer(ctx, r.layer, state, camera);
+  drawGlows(r, state, camera);
+  drawEyes(r, state, camera);
+  drawTelegraphs(r, state, camera);
+  drawProjectiles(r, state, camera);
+  drawSwing(r, state, camera);
+  drawParticles(ctx, state, camera);
+  drawFloaters(ctx, state, camera);
+  drawVignette(ctx, state);
+  return camera;
+}
+
+export { torchRadius };
