@@ -24,7 +24,7 @@ function rule(ctx, y, w = 420) {
   ctx.fillRect(VIEW.width / 2 - 4, y - 3, 8, 8);
 }
 
-export function drawTitle(ctx, time, best) {
+export function drawTitle(ctx, sprites, time, best) {
   shade(ctx, 0.55);
   const cx = VIEW.width / 2;
   text(ctx, 'THE SALTWELL · FIVE FLOORS DOWN', cx, 132, 18, PALETTE.brass);
@@ -52,12 +52,38 @@ export function drawTitle(ctx, time, best) {
   ];
   lines.forEach((line, i) => text(ctx, line, cx, 414 + i * 32, 21, PALETTE.ink, 'center', ''));
   const controls = 'WASD move  ·  mouse aim  ·  left click strike  ·  right click throw oil  ·  E use  ·  Q tallow  ·  1-8 bag';
-  text(ctx, controls, cx, 548, 17, PALETTE.inkMuted, 'center', '');
+  text(ctx, controls, cx, 540, 17, PALETTE.inkMuted, 'center', '');
   const pulse = 0.65 + 0.35 * Math.sin(time * 3);
   ctx.globalAlpha = pulse;
-  text(ctx, 'Click or press Enter to descend', cx, 620, 26, PALETTE.ink);
+  text(ctx, 'Click or press Enter to descend', cx, 600, 26, PALETTE.ink);
   ctx.globalAlpha = 1;
-  if (best > 0) text(ctx, `Deepest floor reached: ${best}`, cx, 660, 16, PALETTE.inkMuted, 'center', '');
+  if (best > 0) text(ctx, `Deepest floor reached: ${best}`, cx, 655, 16, PALETTE.inkMuted, 'center', '');
+  drawDwellers(ctx, sprites, time);
+}
+
+const DWELLERS = [
+  ['moth', 'Tallow Moth', 'drinks your flame'],
+  ['crab', 'Brine Crab', 'charges in a line'],
+  ['saltbound', 'Saltbound', 'shows its swing'],
+  ['hush', 'The Hush', 'only in the dark'],
+  ['lamplighter', 'The Lamplighter', 'keeper of floor 5'],
+];
+
+/** The five kinds of Saltwell dweller along the foot of the title, each with what it does. */
+function drawDwellers(ctx, sprites, time) {
+  const gap = 210;
+  const x0 = VIEW.width / 2 - gap * 2;
+  DWELLERS.forEach(([sprite, name, note], i) => {
+    const x = x0 + i * gap;
+    const img = sprites[sprite];
+    const scale = sprite === 'lamplighter' ? 0.6 : 1;
+    const w = img.width * scale;
+    const h = img.height * scale;
+    const bob = Math.sin(time * 3 + i) * 3;
+    ctx.drawImage(img, Math.round(x - w / 2), Math.round(752 - h + bob - 34), w, h);
+    text(ctx, name, x, 752, 17, PALETTE.ink);
+    text(ctx, note, x, 774, 14, PALETTE.inkMuted, 'center', 'italic');
+  });
 }
 
 export function drawFloorCard(ctx, state) {

@@ -309,6 +309,10 @@ export function updatePlayer(state, controls, dt) {
     }
   }
   p.walk = len > 0.1 ? p.walk + dt : 0;
+  // A puff of salt dust at each footfall.
+  if (len > 0.1 && Math.floor(p.walk * 6.5) !== Math.floor((p.walk - dt) * 6.5)) {
+    spawnBurst(state, p.x - mx * 0.2, p.y + 0.28, '#b9b2a0', 3, 1.2, 0.35, 3);
+  }
   if (p.swing) {
     p.swing.t += dt;
     if (!p.swing.done && p.swing.t >= 0.05) {

@@ -101,9 +101,14 @@ function stageCover(world) {
   state.doorsOpened = 9;
   state.saltFound = 41;
   const { b, room, d } = brazierRoom(state, 1);
-  exploreFrom(state, d + 22);
+  exploreFrom(state, d + 34);
+  // The rooms already walked through have their braziers lit, as a player would have left them.
+  for (const other of state.floor.braziers) {
+    if (other !== b && state.floor.explored[tileIndex(other.x, other.y)] && state.litCount < 3) lightBrazier(state, other);
+  }
   lightBrazier(state, b);
   state.floaters = [];
+  state.particles = [];
   const p = state.player;
   p.x = room.cx + 0.5;
   p.y = room.cy + 0.6;
@@ -127,7 +132,7 @@ function stageCover(world) {
   p.facing = -1;
   p.swing = { t: 0.09, dur: 0.2, angle: p.aim, stats: { reach: 1.4, arc: 110 }, done: true };
   settle(state, 41.3);
-  spawnFloater(state, crab.x, crab.y - 0.8, '13', '#f4ecda');
+  spawnFloater(state, crab.x - 0.5, crab.y - 0.9, '13', '#f4ecda', true);
   state.floaters[state.floaters.length - 1].life = 0.8;
   spawnBurst(state, crab.x, crab.y, '#5f9a94', 9, 2.2, 0.5, 5);
   log(state, 'The brazier catches. The room is yours.', '#ffb35c');
@@ -299,6 +304,6 @@ export function stageShot(name, world) {
   if (name === 'hush') return stageHush(world);
   if (name === 'boss') return stageBoss(world);
   if (name === 'loot') return stageLoot(world);
-  world.state.time = 12;
-  return { screen: 'title', ui: { best: 3 } };
+  world.state.time = 0.52;
+  return { screen: 'title', ui: { best: 0 } };
 }

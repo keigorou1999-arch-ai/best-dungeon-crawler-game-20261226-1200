@@ -355,7 +355,7 @@ function drawTelegraphs(r, state, camera) {
       ctx.beginPath();
       ctx.arc(x, y, reach, m.aim - half, m.aim + half);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(230,90,60,0.28)';
+      ctx.fillStyle = 'rgba(230,90,60,0.2)';
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.arc(x, y, reach * fill, m.aim - half, m.aim + half);

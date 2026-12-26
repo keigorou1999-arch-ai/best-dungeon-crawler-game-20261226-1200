@@ -64,7 +64,7 @@ function paint(screen, ui) {
   const state = world.state;
   const camera = drawWorld(renderer, state);
   if (screen === 'title') {
-    drawTitle(ctx, state.time, ui.best ?? 0);
+    drawTitle(ctx, renderer.sprites, state.time, ui.best ?? 0);
     return;
   }
   drawHud(ctx, renderer.sprites, state, camera, ui);
