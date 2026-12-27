@@ -2,7 +2,7 @@
 // own generator, walks the explored area out from the start as a player would have, and puts the
 // wick-bearer in a room with the monsters, loot and fire the scene is about. Same seed, same frame.
 //   cover - floor 2, a brazier just lit (+22 wick, the ring swells) mid-fight: Saltbound winding up, crab, moths (one a Cinder Moth), loot about
-//   hush  - floor 3, a low wick in the dark: the Hush's eyes beyond the light, oil burning, moths
+//   hush  - floor 3, a crab claw and the Hush in one breath: wick 46 → 14, a wide red band of lost light, eyes beyond it
 //   boss  - floor 8, the Lamplighter's well: fire bolts, a raised lantern-pole, a Pit Foreman's wide swing, burning floor
 //   ledger - the Tab ledger over the cover's room: 42 weapons, 10 charms, 8 floors and who lives there
 //   loot  - floor 1, a chest just opened, gear spilled on the floor, the bag's tooltip open
@@ -164,8 +164,9 @@ function stageHush(world) {
   p.x = room.cx + 0.5;
   p.y = room.cy + 0.5;
   p.wick = 14;
-  // A crab's claw a moment ago took 12: the ring has just pulled in from where wick 26 reached.
-  p.lostFrom = 26;
+  // A crab's claw and then the Hush, inside the same breath (floor 3 harm: 14 and 18), took 32:
+  // the ring has just pulled in from where wick 46 reached, so the lost light is a wide red band.
+  p.lostFrom = 46;
   p.lostLife = 0.7;
   p.weapon = makeWeapon('spear', 'long');
   p.charms = [makeCharm('hearthstone'), makeCharm('boots')];
@@ -196,9 +197,9 @@ function stageHush(world) {
   }
   updateLight(state);
   for (let n = 0; n < 24; n += 1) spawnBurst(state, fx + 0.5, fy + 0.4, n % 2 ? '#ff8a3d' : '#ffd27a', 1, 1.2, 0.8, 4);
-  spawnFloater(state, p.x - 0.2, p.y - 1.4, '-12 wick', '#ff8f6a', true);
-  log(state, 'A crab claw: -12 wick, your light pulls in.', '#ff8f6a');
-  log(state, 'Your wick is short. Something waits past the light.', '#cfc8ff');
+  spawnFloater(state, p.x - 0.2, p.y - 1.4, '-32 wick', '#ff8f6a', true);
+  log(state, 'A crab claw (-14), then the Hush (-18): your light pulls in.', '#ff8f6a');
+  log(state, 'Wick 14. Something waits past the light.', '#cfc8ff');
   log(state, 'The moth flies into the burning oil.', '#e9dcae');
   return { screen: 'play', ui: { hover: null, prompt: null, mouse: { x: 0, y: 0 }, fade: 0 } };
 }

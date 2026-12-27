@@ -4,14 +4,15 @@
 [![rank](https://make.fun/badge/best-dungeon-crawler-game-20261226-1200/keigorou1999-arch-ai/best-dungeon-crawler-game-20261226-1200/rank.svg)](https://make.fun/bounty/best-dungeon-crawler-game-20261226-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-dungeon-crawler-game-20261226-1200)
 [![reward](https://make.fun/badge/best-dungeon-crawler-game-20261226-1200/keigorou1999-arch-ai/best-dungeon-crawler-game-20261226-1200/reward.svg)](https://make.fun/bounty/best-dungeon-crawler-game-20261226-1200?utm_source=github&utm_medium=readme&utm_campaign=best-dungeon-crawler-game-20261226-1200)
 
-**WICK** is a top-down dungeon crawler where every hit shrinks your torchlight: your health is how
-far you can see. Your health is the wick of the torch you carry: every blow shortens it and the
+**WICK: every hit shrinks your torch, so your health is how far you can see.** A top-down
+dungeon crawler where your health is the wick of the torch you carry: every blow shortens it and the
 circle you can see by shrinks with it (a dashed ring on the floor marks its edge and says the health it
-stands for; just after a blow, a red band shows the light you lost; when a brazier or tallow gives wick back, a gold band shows it swell). Eight
+stands for; just after a blow, a red band marked "light lost" shows the light you lost; when a brazier
+or tallow gives wick back, a gold band marked "light won back" shows it swell). Eight
 floors down the Saltwell, an old salt mine, you light the cold brazier in each room to win the
 room back, throw oil at what fears fire, and change weapons and charms to suit the floor.
 
-![WICK, floor 3: wick 14, the light just pulled in after a crab claw, eyes wait past its edge](screenshots/1-dark.jpg)
+![WICK, floor 3: a crab claw and the Hush hit in one breath, health 46 to 14, the light pulls in from 6.4 to 4.5 tiles, eyes wait past its edge](screenshots/1-dark.jpg)
 
 - **Light is health.** Wick 100 = torch reach 8.4 tiles; at 14 it is 4.5 tiles. The wick also
   burns by itself (0.22 to 0.40 a second, faster on deeper floors), so rooms never drag.

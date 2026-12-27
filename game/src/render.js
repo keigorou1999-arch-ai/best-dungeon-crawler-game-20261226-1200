@@ -553,6 +553,8 @@ function drawReach(r, state, camera) {
       ctx.stroke();
     }
   }
+  if (p.lostLife > 0 && p.lostFrom > p.wick) drawBandTag(ctx, x, y, radius, torchRadius({ ...p, wick: p.lostFrom }) * TILE, 'light lost', '#ff9a7a');
+  else if (gained) drawBandTag(ctx, x, y, radius, torchRadius({ ...p, wick: p.gainFrom }) * TILE, 'light won back', '#ffd27a');
   ctx.strokeStyle = low ? `rgba(240,110,80,${breathe})` : `rgba(255,190,110,${breathe})`;
   ctx.lineWidth = 3;
   ctx.setLineDash([12, 10]);
@@ -563,7 +565,7 @@ function drawReach(r, state, camera) {
   ctx.setLineDash([]);
   // The label sits on the ring itself, on a small dark tab, at the first spot around it that is on
   // screen and clear of the HUD panels.
-  // The wick is your health, so the label says so in plain words: "health 26 → 14 = sight 5.3 → 4.5 tiles"
+  // The wick is your health, so the label says so in plain words: "health 46 → 14 = sight 6.4 → 4.5 tiles"
   // while the ring is moving, "health 74 = sight 6.6 tiles" while it is still.
   const from = p.lostLife > 0 && p.lostFrom > p.wick ? p.lostFrom : gained ? p.gainFrom : null;
   const label = from === null
@@ -591,6 +593,27 @@ function drawReach(r, state, camera) {
     ctx.strokeRect(at.lx - w / 2 + 1, at.ly - 16, w - 2, 32);
     ctx.fillStyle = low ? '#ffb39a' : '#ffd8a0';
     ctx.fillText(label, at.lx, at.ly + 1);
+  }
+  ctx.restore();
+}
+
+/** A small tag laid across the red or gold band, saying what the band is, at the first clear spot on its left or right. */
+function drawBandTag(ctx, x, y, inner, outer, text, color) {
+  ctx.save();
+  ctx.font = 'bold 20px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width + 16;
+  const mid = (inner + outer) / 2;
+  for (const a of [0, Math.PI, 2.6, 0.55]) {
+    const lx = x + Math.cos(a) * mid;
+    const ly = y + Math.sin(a) * mid;
+    if (lx - w / 2 < 8 || lx + w / 2 > VIEW.width - 8 || ly < 250 || ly > VIEW.height - 210) continue;
+    ctx.fillStyle = 'rgba(12,9,7,0.85)';
+    ctx.fillRect(lx - w / 2, ly - 13, w, 26);
+    ctx.fillStyle = color;
+    ctx.fillText(text, lx, ly + 1);
+    break;
   }
   ctx.restore();
 }
